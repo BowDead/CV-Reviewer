@@ -43,6 +43,28 @@
     border-color: $color-primary;
     outline: none;
   }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+}
+
+.threshold {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: $color-text-soft;
+  font-size: 0.9rem;
+}
+
+.thresholdInput {
+  width: 5.5rem;
+}
+
+.fieldHint {
+  color: $color-muted-text;
+  font-size: 0.75rem;
 }
 
 .skillPicker {
@@ -145,29 +167,15 @@
   font-size: 0.85rem;
 }
 
-.scores {
+.score {
   display: flex;
   flex: none;
-  gap: $space-md;
-}
-
-.score,
-.cvScore {
-  display: flex;
   flex-direction: column;
   align-items: flex-end;
-  font-weight: 800;
-  line-height: 1;
-}
-
-.score {
   color: $color-primary;
   font-size: 1.5rem;
-}
-
-.cvScore {
-  color: $color-text-soft;
-  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1;
 }
 
 .scoreLabel {

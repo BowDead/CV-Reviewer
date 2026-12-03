@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import { formatScore } from "@/features/profile";
 import { TagList } from "@/shared/ui/TagList";
 import styles from "./Candidates.module.scss";
 
@@ -34,18 +33,12 @@ export function CandidateCard({ candidate, actions }) {
           )}
           {meta && <span className={styles.meta}>{meta}</span>}
         </div>
-        <div className={styles.scores}>
-          {match && (
-            <span className={styles.score}>
-              {match.score}%
-              <span className={styles.scoreLabel}>{t("candidates.match")}</span>
-            </span>
-          )}
-          <span className={styles.cvScore}>
-            {formatScore(candidate.score)}
-            <span className={styles.scoreLabel}>{t("candidates.cvScore")}</span>
+        {match && (
+          <span className={styles.score}>
+            {match.score}%
+            <span className={styles.scoreLabel}>{t("candidates.match")}</span>
           </span>
-        </div>
+        )}
       </div>
 
       {match ? (

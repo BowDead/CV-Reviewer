@@ -5,7 +5,7 @@ import { useCandidates } from "../hooks/useCandidates";
 import { CandidateCard } from "./CandidateCard";
 import styles from "./Candidates.module.scss";
 
-export function CandidateResults({ query, ranked, renderActions }) {
+export function CandidateResults({ query, ranked, minMatch, renderActions }) {
   const { t } = useTranslation();
   const { status, candidates, error } = useCandidates(query);
 
@@ -24,7 +24,9 @@ export function CandidateResults({ query, ranked, renderActions }) {
   if (candidates.length === 0) {
     return (
       <EmptyState title={t("candidates.emptyTitle")}>
-        {t("candidates.emptyText")}
+        {ranked
+          ? t("candidates.emptyTextRanked", { minMatch })
+          : t("candidates.emptyText")}
       </EmptyState>
     );
   }
@@ -32,9 +34,12 @@ export function CandidateResults({ query, ranked, renderActions }) {
   return (
     <div className={styles.results}>
       <p className={styles.summary}>
-        {t(ranked ? "candidates.summaryRanked" : "candidates.summary", {
-          count: candidates.length,
-        })}
+        {ranked
+          ? t("candidates.summaryRanked", {
+              count: candidates.length,
+              minMatch,
+            })
+          : t("candidates.summary", { count: candidates.length })}
       </p>
       <ul className={styles.list}>
         {candidates.map((candidate) => (

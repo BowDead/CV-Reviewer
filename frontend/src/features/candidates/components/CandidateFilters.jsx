@@ -2,8 +2,16 @@ import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useSkillDictionary } from "@/features/profile";
 import { Button } from "@/shared/ui/Button";
-import { SENIORITY_LEVELS } from "../constants";
+import { DEFAULT_MIN_MATCH, SENIORITY_LEVELS } from "../constants";
 import styles from "./Candidates.module.scss";
+
+function toMinMatch(value) {
+  const number = Math.round(Number(value));
+  if (value === "" || !Number.isFinite(number)) {
+    return DEFAULT_MIN_MATCH;
+  }
+  return Math.min(100, Math.max(0, number));
+}
 
 export function CandidateFilters({ positions, initial, onSearch }) {
   const { t } = useTranslation();
@@ -18,6 +26,7 @@ export function CandidateFilters({ positions, initial, onSearch }) {
   const available = dictionary.filter(
     (skill) => !form.skillIds.includes(skill.id),
   );
+  const hasCriteria = Boolean(form.positionId) || form.skillIds.length > 0;
 
   function update(field) {
     return (event) =>
@@ -45,7 +54,7 @@ export function CandidateFilters({ positions, initial, onSearch }) {
 
   function handleSubmit(event) {
     event.preventDefault();
-    onSearch(form);
+    onSearch({ ...form, minMatch: toMinMatch(form.minMatch) });
   }
 
   return (
@@ -90,6 +99,27 @@ export function CandidateFilters({ positions, initial, onSearch }) {
             placeholder={t("candidates.filters.locationPlaceholder")}
             onChange={update("location")}
           />
+        </label>
+        <label className={styles.field}>
+          {t("candidates.filters.minMatch")}
+          <span className={styles.threshold}>
+            <input
+              type="number"
+              className={`${styles.input} ${styles.thresholdInput}`}
+              min={0}
+              max={100}
+              step={5}
+              value={form.minMatch}
+              disabled={!hasCriteria}
+              onChange={update("minMatch")}
+            />
+            %
+          </span>
+          {!hasCriteria && (
+            <span className={styles.fieldHint}>
+              {t("candidates.filters.minMatchHint")}
+            </span>
+          )}
         </label>
       </div>
 

@@ -41,7 +41,13 @@ async function withSkills(rows) {
   return rows.map((row) => toCandidate(row, skills.get(row.user_id)));
 }
 
-export async function searchCandidates({ seniority, location, limit }) {
+export async function searchCandidates({
+  seniority,
+  location,
+  excludeInvitedBy,
+  positionId,
+  limit,
+}) {
   const { rows } = await query(
     `SELECT ${COLUMNS}
      FROM candidate_profiles p
@@ -49,9 +55,25 @@ export async function searchCandidates({ seniority, location, limit }) {
      WHERE ${PUBLISHED}
        AND ($1::seniority_level IS NULL OR p.seniority = $1)
        AND ($2::text IS NULL OR p.location ILIKE '%' || $2 || '%')
+       AND (
+         $3::uuid IS NULL
+         OR NOT EXISTS (
+           SELECT 1 FROM invitations i
+           JOIN positions pos ON pos.id = i.position_id
+           WHERE i.candidate_id = p.user_id
+             AND pos.employer_id = $3
+             AND ($4::uuid IS NULL OR i.position_id = $4)
+         )
+       )
      ORDER BY p.published_at DESC
-     LIMIT $3`,
-    [seniority, location ? escapeLike(location) : null, limit],
+     LIMIT $5`,
+    [
+      seniority,
+      location ? escapeLike(location) : null,
+      excludeInvitedBy,
+      positionId,
+      limit,
+    ],
   );
   return withSkills(rows);
 }

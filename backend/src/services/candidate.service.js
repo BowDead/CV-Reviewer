@@ -4,6 +4,7 @@ import {
   findPublishedCandidate,
   searchCandidates,
 } from "../models/candidate.model.js";
+import { findApprovedSkillNames } from "../models/skill.model.js";
 import { parseId } from "../utils/parse-id.js";
 import { parseInput } from "../utils/parse-input.js";
 import { SENIORITY_LEVELS } from "./ai/cv-analysis.schema.js";
@@ -12,6 +13,7 @@ import { getPosition } from "./position.service.js";
 
 const MAX_RESULTS = 50;
 const MAX_RANKED = 500;
+const DEFAULT_MIN_MATCH = 90;
 
 function toIdList(value) {
   if (value === undefined || value === "") {
@@ -19,6 +21,13 @@ function toIdList(value) {
   }
   const parts = Array.isArray(value) ? value : String(value).split(",");
   return parts.map((part) => Number(part));
+}
+
+function toNumber(value) {
+  if (value === undefined || value === "") {
+    return undefined;
+  }
+  return Number(value);
 }
 
 const searchSchema = z.object({
@@ -43,17 +52,36 @@ const searchSchema = z.object({
     .string("POSITION_NOT_FOUND")
     .optional()
     .transform((value) => value || null),
+  minMatch: z.preprocess(
+    toNumber,
+    z
+      .int("INVALID_INPUT")
+      .min(0, "INVALID_INPUT")
+      .max(100, "INVALID_INPUT")
+      .default(DEFAULT_MIN_MATCH),
+  ),
 });
 
-function rankForPosition(candidates, position) {
-  const requirements = {
-    requiredSkills: position.skills
-      .filter((skill) => skill.isRequired)
-      .map((skill) => skill.name),
-    niceToHaveSkills: position.skills
-      .filter((skill) => !skill.isRequired)
-      .map((skill) => skill.name),
+async function buildRequirements(employerId, skillIds, positionId) {
+  const filterSkills = await findApprovedSkillNames(skillIds);
+  if (filterSkills.length !== skillIds.length) {
+    throw new HttpError(400, "SKILL_NOT_FOUND");
+  }
+  const required = new Set(filterSkills);
+  const niceToHave = new Set();
+  if (positionId) {
+    const position = await getPosition(employerId, positionId);
+    for (const skill of position.skills) {
+      (skill.isRequired ? required : niceToHave).add(skill.name);
+    }
+  }
+  return {
+    requiredSkills: [...required],
+    niceToHaveSkills: [...niceToHave].filter((name) => !required.has(name)),
   };
+}
+
+function rankCandidates(candidates, requirements, minMatch) {
   return candidates
     .map((candidate) => ({
       ...candidate,
@@ -62,31 +90,31 @@ function rankForPosition(candidates, position) {
         new Set(candidate.skills.map((skill) => skill.name.toLowerCase())),
       ),
     }))
-    .filter((candidate) => candidate.match.score > 0)
-    .sort(
-      (a, b) =>
-        b.match.score - a.match.score || (b.score ?? 0) - (a.score ?? 0),
-    )
+    .filter((candidate) => candidate.match.score >= minMatch)
+    .sort((a, b) => b.match.score - a.match.score)
     .slice(0, MAX_RESULTS);
 }
 
 export async function findCandidates(employerId, input) {
-  const { skills, seniority, location, positionId } = parseInput(
+  const { skills, seniority, location, positionId, minMatch } = parseInput(
     searchSchema,
     input,
   );
-  const filters = {
-    skillIds: [...new Set(skills)],
-    seniority,
-    location,
-  };
+  const requirements = await buildRequirements(
+    employerId,
+    [...new Set(skills)],
+    positionId,
+  );
+  const filters = { seniority, location };
 
-  if (!positionId) {
+  if (
+    requirements.requiredSkills.length === 0 &&
+    requirements.niceToHaveSkills.length === 0
+  ) {
     return searchCandidates({ ...filters, limit: MAX_RESULTS });
   }
-  const position = await getPosition(employerId, positionId);
   const candidates = await searchCandidates({ ...filters, limit: MAX_RANKED });
-  return rankForPosition(candidates, position);
+  return rankCandidates(candidates, requirements, minMatch);
 }
 
 export async function getCandidate(candidateId) {

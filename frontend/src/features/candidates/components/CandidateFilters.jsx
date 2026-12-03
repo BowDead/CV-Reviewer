@@ -175,7 +175,22 @@ export function CandidateFilters({ positions, initial, onSearch }) {
         </div>
       </div>
 
-      <div className={styles.actions}>
+      <div className={styles.footer}>
+        <label className={styles.switchRow}>
+          <input
+            type="checkbox"
+            role="switch"
+            className={styles.switch}
+            checked={form.hideInvited}
+            onChange={(event) =>
+              setForm((current) => ({
+                ...current,
+                hideInvited: event.target.checked,
+              }))
+            }
+          />
+          {t("candidates.filters.hideInvited")}
+        </label>
         <Button type="submit">{t("candidates.filters.search")}</Button>
       </div>
     </form>

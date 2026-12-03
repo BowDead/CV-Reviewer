@@ -120,6 +120,70 @@
   gap: $space-xs;
 }
 
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: $space-sm;
+}
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  color: $color-text-soft;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.switch {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 2.25rem;
+  height: 1.25rem;
+  margin: 0;
+  border-radius: 999px;
+  background: $color-border-strong;
+  cursor: pointer;
+  transition: background-color 0.15s;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 0.125rem;
+    left: 0.125rem;
+    width: 1rem;
+    height: 1rem;
+    border-radius: 50%;
+    background: $color-text;
+    transition: transform 0.15s;
+  }
+
+  &:checked {
+    background: $color-primary;
+
+    &::after {
+      background: $color-on-primary;
+      transform: translateX(1rem);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid $color-primary;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+
+    &::after {
+      transition: none;
+    }
+  }
+}
+
 .summary {
   margin: 0;
   color: $color-muted-text;

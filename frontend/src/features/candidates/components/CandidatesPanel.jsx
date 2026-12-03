@@ -21,6 +21,7 @@ function readFilters(searchParams) {
       .filter(Boolean)
       .map(Number),
     minMatch: readMinMatch(searchParams),
+    hideInvited: searchParams.get("hideInvited") !== "false",
   };
 }
 
@@ -33,6 +34,7 @@ function toSearchParams(filters) {
   if (filters.minMatch !== DEFAULT_MIN_MATCH) {
     params.minMatch = String(filters.minMatch);
   }
+  if (!filters.hideInvited) params.hideInvited = "false";
   return params;
 }
 

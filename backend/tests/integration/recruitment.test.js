@@ -40,7 +40,7 @@ describe("candidate search", () => {
     // When
     const response = await employer.api
       .get("/api/candidates")
-      .query({ positionId: position.id });
+      .query({ positionId: position.id, minMatch: 50 });
 
     // Then
     expect(response.body.candidates[0].match).toMatchObject({

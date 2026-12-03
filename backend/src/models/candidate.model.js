@@ -2,7 +2,7 @@ import { escapeLike } from "../utils/escape-like.js";
 import { query } from "./db.js";
 
 const COLUMNS = `p.user_id, p.display_name, p.headline, p.seniority, p.location,
-  p.score, p.published_at`;
+  p.published_at`;
 
 const PUBLISHED = `p.is_published AND NOT u.is_blocked`;
 
@@ -13,7 +13,6 @@ function toCandidate(row, skills) {
     headline: row.headline,
     seniority: row.seniority,
     location: row.location,
-    score: row.score === null ? null : Number(row.score),
     publishedAt: row.published_at,
     skills,
   };
@@ -42,12 +41,7 @@ async function withSkills(rows) {
   return rows.map((row) => toCandidate(row, skills.get(row.user_id)));
 }
 
-export async function searchCandidates({
-  skillIds,
-  seniority,
-  location,
-  limit,
-}) {
+export async function searchCandidates({ seniority, location, limit }) {
   const { rows } = await query(
     `SELECT ${COLUMNS}
      FROM candidate_profiles p
@@ -55,16 +49,9 @@ export async function searchCandidates({
      WHERE ${PUBLISHED}
        AND ($1::seniority_level IS NULL OR p.seniority = $1)
        AND ($2::text IS NULL OR p.location ILIKE '%' || $2 || '%')
-       AND (
-         cardinality($3::int[]) = 0
-         OR (
-           SELECT count(*) FROM profile_skills ps
-           WHERE ps.candidate_id = p.user_id AND ps.skill_id = ANY($3)
-         ) = cardinality($3)
-       )
      ORDER BY p.published_at DESC
-     LIMIT $4`,
-    [seniority, location ? escapeLike(location) : null, skillIds, limit],
+     LIMIT $3`,
+    [seniority, location ? escapeLike(location) : null, limit],
   );
   return withSkills(rows);
 }

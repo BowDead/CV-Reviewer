@@ -1460,6 +1460,12 @@ paths:
             minimum: 0
             maximum: 100
             default: 90
+        - name: hideInvited
+          in: query
+          description: Pomija kandydatów zaproszonych już przez tego pracodawcę; z `positionId` tylko zaproszonych na to stanowisko
+          schema:
+            type: boolean
+            default: true
       responses:
         "200":
           description: Zanonimizowane profile kandydatów

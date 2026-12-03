@@ -14,14 +14,6 @@
   gap: $space-sm;
 }
 
-.row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: $space-sm;
-}
-
 .identity {
   display: flex;
   flex-direction: column;
@@ -45,17 +37,6 @@
 .meta {
   color: $color-muted-text;
   font-size: 0.85rem;
-}
-
-.score {
-  display: flex;
-  flex: none;
-  flex-direction: column;
-  align-items: flex-end;
-  color: $color-primary;
-  font-size: 1.5rem;
-  font-weight: 800;
-  line-height: 1;
 }
 
 .scoreLabel {

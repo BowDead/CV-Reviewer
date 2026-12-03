@@ -7,7 +7,6 @@ export function candidateView(candidate) {
     headline: candidate.headline,
     seniority: candidate.seniority,
     location: candidate.location,
-    score: candidate.score,
     skills: candidate.skills.map(skillView),
     match: candidate.match ?? null,
   };

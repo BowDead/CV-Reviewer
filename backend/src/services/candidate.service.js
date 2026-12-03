@@ -60,6 +60,10 @@ const searchSchema = z.object({
       .max(100, "INVALID_INPUT")
       .default(DEFAULT_MIN_MATCH),
   ),
+  hideInvited: z
+    .enum(["true", "false"], "INVALID_INPUT")
+    .optional()
+    .transform((value) => value !== "false"),
 });
 
 async function buildRequirements(employerId, skillIds, positionId) {
@@ -96,16 +100,19 @@ function rankCandidates(candidates, requirements, minMatch) {
 }
 
 export async function findCandidates(employerId, input) {
-  const { skills, seniority, location, positionId, minMatch } = parseInput(
-    searchSchema,
-    input,
-  );
+  const { skills, seniority, location, positionId, minMatch, hideInvited } =
+    parseInput(searchSchema, input);
   const requirements = await buildRequirements(
     employerId,
     [...new Set(skills)],
     positionId,
   );
-  const filters = { seniority, location };
+  const filters = {
+    seniority,
+    location,
+    excludeInvitedBy: hideInvited ? employerId : null,
+    positionId,
+  };
 
   if (
     requirements.requiredSkills.length === 0 &&

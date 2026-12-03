@@ -1425,11 +1425,11 @@ paths:
     get:
       tags: [Stanowiska i kandydaci]
       summary: Lista publicznych profili według zastosowanych filtrów
-      description: Tylko opublikowane profile niezablokowanych kont, najwyżej 50. Bez `positionId` od najnowszej publikacji. Z `positionId` (własne stanowisko pracodawcy) kandydaci są uszeregowani według dopasowania umiejętności profilu do wymagań stanowiska, a pomijani są ci, którzy nie mają żadnej z nich.
+      description: Tylko opublikowane profile niezablokowanych kont, najwyżej 50. Poziom i lokalizacja są twardymi warunkami. Umiejętności z `skills` i wymagane kompetencje stanowiska z `positionId` to wymagania, a mile widziane kompetencje stanowiska dają bonus. Gdy są jakiekolwiek wymagania, każdy kandydat dostaje `match`, lista zawiera tylko kandydatów ze zgodnością co najmniej `minMatch` i jest uszeregowana od najwyższej zgodności. Bez wymagań lista jest od najnowszej publikacji, bez `match`.
       parameters:
         - name: skills
           in: query
-          description: Identyfikatory umiejętności, które kandydat musi mieć wszystkie, np. `skills=1,2`
+          description: Identyfikatory umiejętności liczonych jako wymagane, np. `skills=1,2`
           style: form
           explode: false
           schema:
@@ -1448,10 +1448,18 @@ paths:
             maxLength: 100
         - name: positionId
           in: query
-          description: Stanowisko, do którego dopasowywani są kandydaci
+          description: Stanowisko, którego kompetencje dochodzą do wymagań
           schema:
             type: string
             format: uuid
+        - name: minMatch
+          in: query
+          description: Najniższa zgodność w procentach; działa tylko, gdy są wymagania
+          schema:
+            type: integer
+            minimum: 0
+            maximum: 100
+            default: 90
       responses:
         "200":
           description: Zanonimizowane profile kandydatów
@@ -1464,6 +1472,12 @@ paths:
                     type: array
                     items:
                       $ref: "#/components/schemas/CandidateProfile"
+        "400":
+          description: "`INVALID_INPUT` (np. `minMatch` spoza 0–100), `SKILL_NOT_FOUND`"
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "401":
           $ref: "#/components/responses/Unauthorized"
         "403":
@@ -2545,14 +2559,12 @@ components:
             - type: "null"
         location:
           type: [string, "null"]
-        score:
-          type: [number, "null"]
         skills:
           type: array
           items:
             $ref: "#/components/schemas/Skill"
         match:
-          description: Dopasowanie do stanowiska; tylko przy wyszukiwaniu z `positionId`
+          description: Zgodność z wymaganiami; tylko przy wyszukiwaniu z `skills` albo `positionId`
           oneOf:
             - $ref: "#/components/schemas/Match"
             - type: "null"

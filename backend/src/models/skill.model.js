@@ -55,6 +55,19 @@ export async function countApprovedSkills(ids) {
   return rows[0].count;
 }
 
+export async function findApprovedSkillNames(ids) {
+  if (ids.length === 0) {
+    return [];
+  }
+  const { rows } = await query(
+    `SELECT name FROM skill_dict
+     WHERE status = 'approved' AND id = ANY($1::int[])
+     ORDER BY name`,
+    [ids],
+  );
+  return rows.map((row) => row.name);
+}
+
 const DICTIONARY_COLUMNS =
   "id, name, category, github_language, aliases, case_sensitive, status";
 const MAX_LISTED_SKILLS = 200;

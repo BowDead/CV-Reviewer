@@ -480,6 +480,7 @@
       "removeSkill": "Usuń {{name}}",
       "minMatch": "Min. zgodność",
       "minMatchHint": "Wybierz stanowisko lub umiejętności",
+      "hideInvited": "Ukryj zaproszonych",
       "search": "Szukaj"
     }
   },

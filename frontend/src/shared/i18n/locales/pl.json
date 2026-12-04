@@ -213,8 +213,8 @@
     "githubUsed_other": "Rekomendacje uwzględniają {{count}} repozytoria z GitHuba.",
     "criteria": {
       "met": "Spełnione",
-      "partial": "Częściowo",
-      "notMet": "Niespełnione",
+      "partial": "Częściowo spełnione",
+      "notMet": "Nie spełnione",
       "notRated": "Nie oceniono"
     },
     "before": "Przed",

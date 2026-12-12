@@ -21,7 +21,7 @@ async function createReport() {
 }
 
 describe("reports", () => {
-  test("given a report when GET /api/admin/reports then the reason and the conversation are returned", async () => {
+  test("should return the report reason and conversation", async () => {
     // Given
     const { admin, reportId } = await createReport();
 
@@ -38,7 +38,7 @@ describe("reports", () => {
     ]);
   });
 
-  test("given an open report when POST /api/invitations/:id/report then 409 REPORT_EXISTS is returned", async () => {
+  test("should return 409 when the report already exists", async () => {
     // Given
     const { candidate, invitation } = await createReport();
 
@@ -52,7 +52,7 @@ describe("reports", () => {
     expect(response.body.error).toBe("REPORT_EXISTS");
   });
 
-  test("given an open report when POST /api/admin/reports/:id/resolve twice then 409 REPORT_ALREADY_RESOLVED is returned the second time", async () => {
+  test("should return 409 when resolving a report twice", async () => {
     // Given
     const { admin, reportId } = await createReport();
     const path = `/api/admin/reports/${reportId}/resolve`;
@@ -69,7 +69,7 @@ describe("reports", () => {
 });
 
 describe("blocking", () => {
-  test("given an active employer when PUT /api/admin/users/:id/block then the employer gets 403 ACCOUNT_BLOCKED at once", async () => {
+  test("should block the employer at once", async () => {
     // Given
     const admin = await createAccount("admin");
     const employer = await createAccount("employer");
@@ -86,7 +86,7 @@ describe("blocking", () => {
     expect(response.body.error).toBe("ACCOUNT_BLOCKED");
   });
 
-  test("given a blocked employer when PUT /api/admin/users/:id/block with false then the employer's access is restored", async () => {
+  test("should restore access after unblocking", async () => {
     // Given
     const admin = await createAccount("admin");
     const employer = await createAccount("employer");
@@ -101,7 +101,7 @@ describe("blocking", () => {
     expect(response.status).toBe(200);
   });
 
-  test("given the admin's own account when PUT /api/admin/users/:id/block then 409 CANNOT_BLOCK_SELF is returned", async () => {
+  test("should return 409 when blocking own account", async () => {
     // Given
     const admin = await createAccount("admin");
 
@@ -115,7 +115,7 @@ describe("blocking", () => {
     expect(response.body.error).toBe("CANNOT_BLOCK_SELF");
   });
 
-  test("given a blocked candidate when GET /api/candidates then the candidate's profile is not returned", async () => {
+  test("should hide a blocked candidate from search", async () => {
     // Given
     const admin = await createAccount("admin");
     const candidate = await createCandidateWithProfile();
@@ -131,7 +131,7 @@ describe("blocking", () => {
     expect(response.body.candidates).toEqual([]);
   });
 
-  test("given a blocked position when POST /api/positions/:id/invitations then 409 POSITION_BLOCKED is returned", async () => {
+  test("should return 409 for a blocked position", async () => {
     // Given
     const admin = await createAccount("admin");
     const employer = await createAccount("employer");
@@ -154,7 +154,7 @@ describe("blocking", () => {
 });
 
 describe("skill dictionary", () => {
-  test("given a skill added by the admin when POST /api/cv/analyze then the new skill is detected", async () => {
+  test("should detect a skill added by the admin", async () => {
     // Given
     const admin = await createAccount("admin");
     const candidate = await createCandidateWithKey();
@@ -175,7 +175,7 @@ describe("skill dictionary", () => {
     );
   });
 
-  test("given a skill when PATCH /api/admin/skills/:id with rejected then the skill disappears from the dictionary", async () => {
+  test("should remove a rejected skill from the dictionary", async () => {
     // Given
     const admin = await createAccount("admin");
     const created = await admin.api
@@ -195,7 +195,7 @@ describe("skill dictionary", () => {
     expect(names).not.toContain("Cobol");
   });
 
-  test("given an existing name in another letter case when POST /api/admin/skills then 409 SKILL_EXISTS is returned", async () => {
+  test("should return 409 for a duplicate name in any case", async () => {
     // Given
     const admin = await createAccount("admin");
 

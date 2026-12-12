@@ -16,7 +16,7 @@ function register(changes = {}) {
 
 describe("registration", () => {
   // Valid and duplicate registration
-  test("given valid registration data when POST /api/auth/register then 201 and an HttpOnly session cookie are returned", async () => {
+  test("should return 201 and an HttpOnly session cookie", async () => {
     // Given
     const account = { ...ACCOUNT };
 
@@ -34,7 +34,7 @@ describe("registration", () => {
     );
   });
 
-  test("given valid registration data when POST /api/auth/register then only the password hash is stored and the hash is not returned", async () => {
+  test("should store only the password hash", async () => {
     // Given
     const account = { ...ACCOUNT };
 
@@ -47,7 +47,7 @@ describe("registration", () => {
     expect(JSON.stringify(response.body)).not.toContain(row.password_hash);
   });
 
-  test("given a taken email in another letter case when POST /api/auth/register then 409 EMAIL_TAKEN is returned", async () => {
+  test("should return 409 for a taken email in any case", async () => {
     // Given
     await register();
 
@@ -62,7 +62,7 @@ describe("registration", () => {
   });
 
   // Invalid registration data
-  test("given an invalid email when POST /api/auth/register then 400 EMAIL_INVALID is returned", async () => {
+  test("should return 400 for an invalid email", async () => {
     // Given
     const changes = { email: "anna" };
     const code = "EMAIL_INVALID";
@@ -78,7 +78,7 @@ describe("registration", () => {
     expect(await selectRows("SELECT id FROM users")).toHaveLength(0);
   });
 
-  test("given a short password when POST /api/auth/register then 400 PASSWORD_TOO_SHORT is returned", async () => {
+  test("should return 400 for a short password", async () => {
     // Given
     const changes = { password: "krotkie" };
     const code = "PASSWORD_TOO_SHORT";
@@ -94,7 +94,7 @@ describe("registration", () => {
     expect(await selectRows("SELECT id FROM users")).toHaveLength(0);
   });
 
-  test("given the admin role when POST /api/auth/register then 400 ROLE_INVALID is returned", async () => {
+  test("should return 400 for the admin role", async () => {
     // Given
     const changes = { role: "admin" };
     const code = "ROLE_INVALID";
@@ -112,7 +112,7 @@ describe("registration", () => {
 });
 
 describe("login", () => {
-  test("given a correct email and password when POST /api/auth/login then 200 and the user are returned", async () => {
+  test("should return 200 and the user for valid data", async () => {
     // Given
     await register();
 
@@ -126,7 +126,7 @@ describe("login", () => {
     expect(response.body.user.email).toBe(ACCOUNT.email);
   });
 
-  test("given a wrong password or an unknown email when POST /api/auth/login then the same 401 response is returned", async () => {
+  test("should return one 401 for wrong password or email", async () => {
     // Given
     await register();
 
@@ -144,7 +144,7 @@ describe("login", () => {
     expect(unknownEmail.body).toEqual(wrongPassword.body);
   });
 
-  test("given a blocked account when POST /api/auth/login then 403 ACCOUNT_BLOCKED is returned", async () => {
+  test("should return 403 for a blocked account", async () => {
     // Given
     await register();
     await selectRows("UPDATE users SET is_blocked = true");
@@ -162,7 +162,7 @@ describe("login", () => {
 
 describe("session", () => {
   // Logged in user
-  test("given a logged in user when GET /api/auth/me then the user's email and role are returned", async () => {
+  test("should return the logged in user's email and role", async () => {
     // Given
     const { api, email } = await createAccount("employer");
 
@@ -173,7 +173,7 @@ describe("session", () => {
     expect(response.body.user).toMatchObject({ email, role: "employer" });
   });
 
-  test("given a logged in user when POST /api/auth/logout then 204 and a cleared session cookie are returned", async () => {
+  test("should clear the session cookie on logout", async () => {
     // Given
     const { api } = await createAccount("candidate");
 
@@ -186,7 +186,7 @@ describe("session", () => {
   });
 
   // Missing or forged session
-  test("given no session cookie when GET /api/auth/me then 401 AUTH_REQUIRED is returned", async () => {
+  test("should return 401 without a session cookie", async () => {
     // Given
     const cookie = "";
     const code = "AUTH_REQUIRED";
@@ -199,7 +199,7 @@ describe("session", () => {
     expect(response.body.error).toBe(code);
   });
 
-  test("given a forged session cookie when GET /api/auth/me then 401 SESSION_EXPIRED is returned", async () => {
+  test("should return 401 for a forged session cookie", async () => {
     // Given
     const cookie = "cvr_session=abc.def.ghi";
     const code = "SESSION_EXPIRED";
@@ -213,7 +213,7 @@ describe("session", () => {
   });
 
   // Account changed after login
-  test("given an account blocked after login when GET /api/auth/me then 403 ACCOUNT_BLOCKED is returned", async () => {
+  test("should return 403 when blocked after login", async () => {
     // Given
     const { api, id } = await createAccount("candidate");
     await selectRows("UPDATE users SET is_blocked = true WHERE id = $1", [id]);
@@ -226,7 +226,7 @@ describe("session", () => {
     expect(response.body.error).toBe("ACCOUNT_BLOCKED");
   });
 
-  test("given an account deleted after login when GET /api/auth/me then 401 SESSION_EXPIRED is returned", async () => {
+  test("should return 401 when deleted after login", async () => {
     // Given
     const { api, id } = await createAccount("candidate");
     await selectRows("DELETE FROM users WHERE id = $1", [id]);

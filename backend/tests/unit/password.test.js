@@ -5,7 +5,7 @@ const PASSWORD = "Haslo12345";
 
 describe("passwords", () => {
   // Hashing and verification
-  test("given a correct password when verifyPassword then the password is accepted", async () => {
+  test("should accept a correct password", async () => {
     // Given
     const hash = await hashPassword(PASSWORD);
 
@@ -16,7 +16,7 @@ describe("passwords", () => {
     expect(result).toBe(true);
   });
 
-  test("given a wrong password when verifyPassword then the password is rejected", async () => {
+  test("should reject a wrong password", async () => {
     // Given
     const hash = await hashPassword(PASSWORD);
 
@@ -27,7 +27,7 @@ describe("passwords", () => {
     expect(result).toBe(false);
   });
 
-  test("given a password when hashPassword then the hash does not contain the password", async () => {
+  test("should not keep the password in the hash", async () => {
     // Given
     const password = "TajneHaslo1";
 
@@ -39,7 +39,7 @@ describe("passwords", () => {
     expect(hash).not.toContain(password);
   });
 
-  test("given the same password twice when hashPassword then the hashes differ", async () => {
+  test("should give different hashes for one password", async () => {
     // Given
     const password = "TajneHaslo1";
 
@@ -52,7 +52,7 @@ describe("passwords", () => {
   });
 
   // Malformed stored hashes
-  test("given a stored hash with an empty value when verifyPassword then the password is rejected", async () => {
+  test("should reject an empty stored hash", async () => {
     // Given
     const stored = "";
 
@@ -63,7 +63,7 @@ describe("passwords", () => {
     expect(result).toBe(false);
   });
 
-  test("given a stored hash with no parts when verifyPassword then the password is rejected", async () => {
+  test("should reject a stored hash without parts", async () => {
     // Given
     const stored = "zwykly-tekst";
 
@@ -74,7 +74,7 @@ describe("passwords", () => {
     expect(result).toBe(false);
   });
 
-  test("given a stored hash with another algorithm when verifyPassword then the password is rejected", async () => {
+  test("should reject a hash of another algorithm", async () => {
     // Given
     const stored = "bcrypt$sol$skrot";
 
@@ -85,7 +85,7 @@ describe("passwords", () => {
     expect(result).toBe(false);
   });
 
-  test("given a stored hash with no hash part when verifyPassword then the password is rejected", async () => {
+  test("should reject a stored hash without hash part", async () => {
     // Given
     const stored = "scrypt$sol";
 

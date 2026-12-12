@@ -26,7 +26,7 @@ function names(repositories) {
 }
 
 describe("repository selection for an offer", () => {
-  test("given required and nice-to-have skills when selectRepositories then required ones come first", () => {
+  test("should put required skills first", () => {
     // Given
     const repositories = [
       repository("mile-widziane", ["Docker", "Git"]),
@@ -44,7 +44,7 @@ describe("repository selection for an offer", () => {
     expect(names(selected)).toEqual(["wymagane", "mile-widziane"]);
   });
 
-  test("given the same number of required skills when selectRepositories then all matching skills decide", () => {
+  test("should break ties by all matching skills", () => {
     // Given
     const repositories = [
       repository("jedna", ["React"]),
@@ -62,7 +62,7 @@ describe("repository selection for an offer", () => {
     expect(names(selected)).toEqual(["dwie", "jedna"]);
   });
 
-  test("given a full tie when selectRepositories then the most recently pushed comes first", () => {
+  test("should put the most recently pushed first on tie", () => {
     // Given
     const repositories = [
       repository("starsze", ["React"]),
@@ -80,7 +80,7 @@ describe("repository selection for an offer", () => {
     expect(names(selected)).toEqual(["nowsze", "starsze"]);
   });
 
-  test("given a repository without common skills when selectRepositories then the repository is skipped", () => {
+  test("should skip a repository without common skills", () => {
     // Given
     const repositories = [
       repository("inne", ["Java"]),
@@ -98,7 +98,7 @@ describe("repository selection for an offer", () => {
     expect(names(selected)).toEqual(["pasujące"]);
   });
 
-  test("given repositories not analyzed yet when selectRepositories then those repositories are skipped", () => {
+  test("should skip repositories not analyzed yet", () => {
     // Given
     const repositories = [
       repository("oczekujące", ["React"], { status: "pending" }),
@@ -117,7 +117,7 @@ describe("repository selection for an offer", () => {
     expect(names(selected)).toEqual(["gotowe"]);
   });
 
-  test("given four matching repositories when selectRepositories then at most 3 are returned", () => {
+  test("should return at most 3 repositories", () => {
     // Given
     const repositories = ["a", "b", "c", "d"].map((name) =>
       repository(name, ["React"]),
@@ -134,7 +134,7 @@ describe("repository selection for an offer", () => {
     expect(result).toHaveLength(3);
   });
 
-  test("given a repository with extra skills when selectRepositories then only matching ones are listed, required first", () => {
+  test("should list only matching skills, required first", () => {
     // Given
     const repositories = [repository("api", ["Docker", "Java", "react"])];
 

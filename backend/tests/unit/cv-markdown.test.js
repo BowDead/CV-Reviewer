@@ -5,7 +5,7 @@ import {
 } from "../../src/utils/cv-markdown.js";
 
 describe("creator data cleanup", () => {
-  test("given repeated and empty skills when normalizeCreatorCv then the repeated and empty skills are removed", () => {
+  test("should remove repeated and empty skills", () => {
     // Given
     const fields = {
       headline: "Tester",
@@ -19,7 +19,7 @@ describe("creator data cleanup", () => {
     expect(result.skills).toEqual(["React", "SQL"]);
   });
 
-  test("given empty list entries when normalizeCreatorCv then the empty entries are skipped", () => {
+  test("should skip empty list entries", () => {
     // Given
     const fields = {
       headline: "Tester",
@@ -39,7 +39,7 @@ describe("creator data cleanup", () => {
 });
 
 describe("CV Markdown building", () => {
-  test("given no full name when buildCvMarkdown then the headline is the title", () => {
+  test("should use the headline as title without a name", () => {
     // Given
     const fields = { headline: "Frontend Developer" };
     const cv = normalizeCreatorCv(fields);
@@ -51,7 +51,7 @@ describe("CV Markdown building", () => {
     expect(result).toBe("# Frontend Developer");
   });
 
-  test("given an email and a phone when buildCvMarkdown then the email and phone share one line", () => {
+  test("should put email and phone on one line", () => {
     // Given
     const fields = {
       fullName: "Anna Nowak",
@@ -70,7 +70,7 @@ describe("CV Markdown building", () => {
     );
   });
 
-  test("given sections without data when buildCvMarkdown then the empty sections are skipped", () => {
+  test("should skip sections without data", () => {
     // Given
     const fields = { headline: "Tester", skills: ["SQL"] };
     const cv = normalizeCreatorCv(fields);
@@ -82,7 +82,7 @@ describe("CV Markdown building", () => {
     expect(result).toBe("# Tester\n\n## Umiejętności\n\nSQL");
   });
 
-  test("given a job with a period and highlights when buildCvMarkdown then the job, period and highlights are written", () => {
+  test("should write a job with period and highlights", () => {
     // Given
     const fields = {
       headline: "Tester",
@@ -107,7 +107,7 @@ describe("CV Markdown building", () => {
     );
   });
 
-  test("given education and languages when buildCvMarkdown then both sections are written", () => {
+  test("should write education and languages", () => {
     // Given
     const fields = {
       headline: "Tester",

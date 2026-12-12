@@ -15,7 +15,7 @@ function offer(requiredSkills, niceToHaveSkills = [], extra = {}) {
 
 describe("offer matching", () => {
   // Match percentage
-  test("given all required skills when matchOffer then the score is 100", () => {
+  test("should score 100 for all required skills", () => {
     // Given
     const score = 100;
     const required = ["React", "SQL"];
@@ -30,7 +30,7 @@ describe("offer matching", () => {
     expect(result.score).toBe(score);
   });
 
-  test("given half of required skills when matchOffer then the score is 50", () => {
+  test("should score 50 for half of required skills", () => {
     // Given
     const score = 50;
     const required = ["React", "SQL"];
@@ -45,7 +45,7 @@ describe("offer matching", () => {
     expect(result.score).toBe(score);
   });
 
-  test("given one of three required skills when matchOffer then the score is 33", () => {
+  test("should score 33 for one of three required skills", () => {
     // Given
     const score = 33;
     const required = ["React", "SQL", "Git"];
@@ -60,7 +60,7 @@ describe("offer matching", () => {
     expect(result.score).toBe(score);
   });
 
-  test("given no common skills when matchOffer then the score is 0", () => {
+  test("should score 0 without common skills", () => {
     // Given
     const score = 0;
     const required = ["React"];
@@ -75,7 +75,7 @@ describe("offer matching", () => {
     expect(result.score).toBe(score);
   });
 
-  test("given half of required and all nice-to-have skills when matchOffer then the score is 60", () => {
+  test("should score 60 for half required and all bonus", () => {
     // Given
     const score = 60;
     const required = ["React", "SQL"];
@@ -90,7 +90,7 @@ describe("offer matching", () => {
     expect(result.score).toBe(score);
   });
 
-  test("given all required and all nice-to-have skills when matchOffer then the score is capped at 100", () => {
+  test("should cap the score at 100", () => {
     // Given
     const score = 100;
     const required = ["React"];
@@ -105,7 +105,7 @@ describe("offer matching", () => {
     expect(result.score).toBe(score);
   });
 
-  test("given an offer with only nice-to-have skills, all matched, when matchOffer then the score is 10", () => {
+  test("should score 10 for only nice-to-have, all matched", () => {
     // Given
     const score = 10;
     const required = [];
@@ -121,7 +121,7 @@ describe("offer matching", () => {
   });
 
   // Matched and missing skills
-  test("given partly matching skills when matchOffer then matched and missing skills are listed", () => {
+  test("should list matched and missing skills", () => {
     // Given
     const target = offer(["React", "SQL"], ["Git", "Docker"]);
     const userSkills = new Set(["react", "git"]);
@@ -142,7 +142,7 @@ describe("offer ranking", () => {
     return offers.map((item) => item.title);
   }
 
-  test("given offers with different scores when rankOffers then the best come first and zero scores are skipped", () => {
+  test("should put best first and skip zero scores", () => {
     // Given
     const half = offer(["React", "SQL"], [], { title: "połowa" });
     const full = offer(["React"], [], { title: "całość" });
@@ -155,7 +155,7 @@ describe("offer ranking", () => {
     expect(titles(ranked)).toEqual(["całość", "połowa"]);
   });
 
-  test("given equal scores when rankOffers then the newer offer comes first", () => {
+  test("should put the newer offer first on a tie", () => {
     // Given
     const older = offer(["React"], [], {
       title: "starsza",
@@ -173,7 +173,7 @@ describe("offer ranking", () => {
     expect(titles(ranked)).toEqual(["nowsza", "starsza"]);
   });
 
-  test("given more offers than the limit when rankOffers then only as many offers as the limit are returned", () => {
+  test("should return no more offers than the limit", () => {
     // Given
     const offers = Array.from({ length: 5 }, () => offer(["React"]));
 

@@ -14,7 +14,7 @@ const plain = Buffer.from("Jan Kowalski, zażółć gęślą jaźń", "utf8");
 
 describe("data encryption", () => {
   // Encryption and decryption
-  test("given data and the key used to encrypt it when decryptBytes then the original is returned", () => {
+  test("should decrypt data with the same key", () => {
     // Given
     const stored = encryptBytes(plain, key);
 
@@ -25,7 +25,7 @@ describe("data encryption", () => {
     expect(result.equals(plain)).toBe(true);
   });
 
-  test("given an object saved as JSON when decryptJson then the same object is returned", () => {
+  test("should decrypt the same object from JSON", () => {
     // Given
     const value = { name: "CV", skills: ["React"] };
     const stored = encryptJson(value, key);
@@ -37,7 +37,7 @@ describe("data encryption", () => {
     expect(result).toEqual(value);
   });
 
-  test("given a plain text when encryptBytes then the result does not contain the plain text", () => {
+  test("should not contain the plain text after encrypting", () => {
     // Given
     const secret = Buffer.from("Jan Kowalski", "utf8");
 
@@ -48,7 +48,7 @@ describe("data encryption", () => {
     expect(stored.includes("Kowalski")).toBe(false);
   });
 
-  test("given the same text twice when encryptBytes then the results differ", () => {
+  test("should give different results for the same text", () => {
     // Given
     const text = Buffer.from("Ten sam tekst", "utf8");
 
@@ -60,7 +60,7 @@ describe("data encryption", () => {
     expect(first.equals(second)).toBe(false);
   });
 
-  test("given a wrong key when decryptBytes then an error is thrown", () => {
+  test("should throw for a wrong key", () => {
     // Given
     const stored = encryptBytes(plain, key);
 
@@ -72,7 +72,7 @@ describe("data encryption", () => {
   });
 
   // Tampered encrypted data
-  test("given one changed byte in the initialization vector when decryptBytes then an error is thrown", () => {
+  test("should throw for a changed initialization vector", () => {
     // Given
     const position = 0;
     const stored = encryptBytes(plain, key);
@@ -85,7 +85,7 @@ describe("data encryption", () => {
     expect(act).toThrow();
   });
 
-  test("given one changed byte in the authentication tag when decryptBytes then an error is thrown", () => {
+  test("should throw for a changed authentication tag", () => {
     // Given
     const position = 12;
     const stored = encryptBytes(plain, key);
@@ -98,7 +98,7 @@ describe("data encryption", () => {
     expect(act).toThrow();
   });
 
-  test("given one changed byte in the content when decryptBytes then an error is thrown", () => {
+  test("should throw for changed content", () => {
     // Given
     const position = 28;
     const stored = encryptBytes(plain, key);
@@ -112,7 +112,7 @@ describe("data encryption", () => {
   });
 
   // Data key
-  test("given the master key when createDataKeyEnc then a 32-byte key is encrypted with it", () => {
+  test("should encrypt a 32-byte key with the master key", () => {
     // Given
     const masterKey = env.masterKey;
 

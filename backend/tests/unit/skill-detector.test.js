@@ -29,7 +29,7 @@ function names(skills) {
 
 describe("skill detection in text", () => {
   // Skills that must be found
-  test("given a full skill name when detect then the skill is returned", () => {
+  test("should find a full skill name", () => {
     // Given
     const text = "Programowanie w JavaScript";
     const expected = ["JavaScript"];
@@ -41,7 +41,7 @@ describe("skill detection in text", () => {
     expect(names(skills)).toEqual(expected);
   });
 
-  test("given an alias when detect then the skill of the alias is returned", () => {
+  test("should map an alias to its skill", () => {
     // Given
     const text = "Testy w JS";
     const expected = ["JavaScript"];
@@ -53,7 +53,7 @@ describe("skill detection in text", () => {
     expect(names(skills)).toEqual(expected);
   });
 
-  test("given an inflected form when detect then the skill in its base form is returned", () => {
+  test("should find an inflected form in base form", () => {
     // Given
     const text = "Trzy lata w Javie";
     const expected = ["Java"];
@@ -65,7 +65,7 @@ describe("skill detection in text", () => {
     expect(names(skills)).toEqual(expected);
   });
 
-  test("given names in any letter case when detect then the skills are returned", () => {
+  test("should find names in any letter case", () => {
     // Given
     const text = "javascript i cpp";
     const expected = ["JavaScript", "C++"];
@@ -77,7 +77,7 @@ describe("skill detection in text", () => {
     expect(names(skills)).toEqual(expected);
   });
 
-  test("given an alias at the end of a sentence when detect then the skill of the alias is returned", () => {
+  test("should find an alias at the end of a sentence", () => {
     // Given
     const text = "Testy w JS.";
     const expected = ["JavaScript"];
@@ -89,7 +89,7 @@ describe("skill detection in text", () => {
     expect(names(skills)).toEqual(expected);
   });
 
-  test("given a name starting with a dot when detect then the skill is returned", () => {
+  test("should find a name starting with a dot", () => {
     // Given
     const text = "Backend w .NET";
     const expected = [".NET"];
@@ -101,7 +101,7 @@ describe("skill detection in text", () => {
     expect(names(skills)).toEqual(expected);
   });
 
-  test("given names separated by commas when detect then every name is returned", () => {
+  test("should find every name separated by commas", () => {
     // Given
     const text = "Java, C#, Go";
     const expected = ["Java", "C#", "Go"];
@@ -114,7 +114,7 @@ describe("skill detection in text", () => {
   });
 
   // Similar names that must not be confused
-  test("given Java inside JavaScript when detect then Java is not returned", () => {
+  test("should not find Java inside JavaScript", () => {
     // Given
     const text = "JavaScript";
     const unexpected = "Java";
@@ -126,7 +126,7 @@ describe("skill detection in text", () => {
     expect(names(skills)).not.toContain(unexpected);
   });
 
-  test("given C inside C++ when detect then C is not returned", () => {
+  test("should not find C inside C++", () => {
     // Given
     const text = "C++";
     const unexpected = "C";
@@ -138,7 +138,7 @@ describe("skill detection in text", () => {
     expect(names(skills)).not.toContain(unexpected);
   });
 
-  test("given C inside C# when detect then C is not returned", () => {
+  test("should not find C inside C#", () => {
     // Given
     const text = "C#";
     const unexpected = "C";
@@ -150,7 +150,7 @@ describe("skill detection in text", () => {
     expect(names(skills)).not.toContain(unexpected);
   });
 
-  test("given Go as a plain word when detect then Go is not returned", () => {
+  test("should not find Go as a plain word", () => {
     // Given
     const text = "go home";
     const unexpected = "Go";
@@ -162,7 +162,7 @@ describe("skill detection in text", () => {
     expect(names(skills)).not.toContain(unexpected);
   });
 
-  test("given Go inside a word when detect then Go is not returned", () => {
+  test("should not find Go inside a word", () => {
     // Given
     const text = "Google";
     const unexpected = "Go";
@@ -175,7 +175,7 @@ describe("skill detection in text", () => {
   });
 
   // Extra matches kept on purpose
-  test("given JavaScript in the name Node.js when detect then JavaScript and Node.js are returned", () => {
+  test("should find JavaScript and Node.js in Node.js", () => {
     // Given
     const text = "Serwer w Node.js.";
     const expected = ["JavaScript", "Node.js"];
@@ -187,7 +187,7 @@ describe("skill detection in text", () => {
     expect(names(skills)).toEqual(expected);
   });
 
-  test("given JavaScript in the name Vue.js when detect then JavaScript is returned", () => {
+  test("should find JavaScript in Vue.js", () => {
     // Given
     const text = "Frontend w Vue.js";
     const expected = ["JavaScript"];
@@ -199,7 +199,7 @@ describe("skill detection in text", () => {
     expect(names(skills)).toEqual(expected);
   });
 
-  test("given a name after a dot without a space when detect then the skill is returned", () => {
+  test("should find a name after a dot without space", () => {
     // Given
     const text = "backend.Python";
     const expected = ["Python"];
@@ -212,7 +212,7 @@ describe("skill detection in text", () => {
   });
 
   // No skills
-  test("given a text without skills when detect then an empty list is returned", () => {
+  test("should return an empty list without skills", () => {
     // Given
     const text = "Obsługa klienta i praca w zespole";
 
@@ -225,7 +225,7 @@ describe("skill detection in text", () => {
 });
 
 describe("single skill lookup", () => {
-  test("given an alias with different case and spaces when find then the skill of the alias is returned", () => {
+  test("should find an alias in any case and spacing", () => {
     // Given
     const name = "  golang ";
 
@@ -236,7 +236,7 @@ describe("single skill lookup", () => {
     expect(result.name).toBe("Go");
   });
 
-  test("given a GitHub language when findByLanguage then the skill for the language is returned", () => {
+  test("should map a GitHub language to its skill", () => {
     // Given
     const language = "JavaScript";
 
@@ -247,7 +247,7 @@ describe("single skill lookup", () => {
     expect(result.name).toBe("JavaScript");
   });
 
-  test("given an unknown name when find then null is returned", () => {
+  test("should return null for an unknown name", () => {
     // Given
     const name = "Cobol";
 

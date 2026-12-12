@@ -36,7 +36,7 @@ async function createCandidateWithOffers() {
 }
 
 describe("offer list", () => {
-  test("given offers with different matches when GET /api/offers then the offers are sorted by match and non-matching offers are skipped", async () => {
+  test("should sort by match and skip non-matching offers", async () => {
     // Given
     const candidate = await createCandidateWithProfile();
     stubSolidJobs(JOBS);
@@ -54,7 +54,7 @@ describe("offer list", () => {
     ]);
   });
 
-  test("given skill aliases in an offer when GET /api/offers then the skill names follow the dictionary", async () => {
+  test("should name offer skills as in the dictionary", async () => {
     // Given
     const candidate = await createCandidateWithOffers();
 
@@ -68,7 +68,7 @@ describe("offer list", () => {
     ]);
   });
 
-  test("given offers already fetched when GET /api/offers again then Solid.Jobs is not called", async () => {
+  test("should not call Solid.Jobs again", async () => {
     // Given
     const candidate = await createCandidateWithOffers();
     const requests = stubSolidJobs(JOBS);
@@ -80,7 +80,7 @@ describe("offer list", () => {
     expect(requests).toHaveLength(0);
   });
 
-  test("given a candidate without a profile when GET /api/offers then 404 PROFILE_NOT_FOUND is returned", async () => {
+  test("should return 404 for a candidate without profile", async () => {
     // Given
     const { api } = await createAccount("candidate");
 
@@ -94,7 +94,7 @@ describe("offer list", () => {
 });
 
 describe("offer details", () => {
-  test("given a known offer when GET /api/offers/:id then the description without HTML and the missing skills are returned", async () => {
+  test("should return description and missing skills", async () => {
     // Given
     const candidate = await createCandidateWithOffers();
 
@@ -108,7 +108,7 @@ describe("offer details", () => {
     expect(response.body.insight).toBeNull();
   });
 
-  test("given an unknown offer when GET /api/offers/:id then 404 OFFER_NOT_FOUND is returned", async () => {
+  test("should return 404 for an unknown offer", async () => {
     // Given
     const candidate = await createCandidateWithOffers();
 
@@ -122,7 +122,7 @@ describe("offer details", () => {
 });
 
 describe("offer insight", () => {
-  test("given a model comment when POST /api/offers/:id/insight then the insight is returned and saved", async () => {
+  test("should return and save the model insight", async () => {
     // Given
     const candidate = await createCandidateWithOffers();
     stubGroq({ comment: "Projekt rozwija znajomość React." });
@@ -141,7 +141,7 @@ describe("offer insight", () => {
     expect(details.body.insight.comment).toBe(created.body.comment);
   });
 
-  test("given a saved insight when POST /api/offers/:id/insight again then the insight comes from the database", async () => {
+  test("should read a saved insight from the database", async () => {
     // Given
     const candidate = await createCandidateWithOffers();
     const path = `/api/offers/${FULL_MATCH}/insight`;
@@ -156,7 +156,7 @@ describe("offer insight", () => {
     expect(requests).toHaveLength(1);
   });
 
-  test("given an empty model comment when POST /api/offers/:id/insight then 502 AI_EMPTY_RESPONSE is returned", async () => {
+  test("should return 502 for an empty model comment", async () => {
     // Given
     const candidate = await createCandidateWithOffers();
     stubGroq({ comment: "" });

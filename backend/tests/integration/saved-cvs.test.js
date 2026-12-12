@@ -8,7 +8,7 @@ import {
 
 describe("saved CVs", () => {
   // Saving, limit and deleting
-  test("given a saved CV when GET /api/cv/saved/:id then the same content is returned", async () => {
+  test("should return the same saved content", async () => {
     // Given
     const { api } = await createAccount("candidate");
     const cv = await saveCv({ api });
@@ -26,7 +26,7 @@ describe("saved CVs", () => {
     });
   });
 
-  test("given 10 saved CVs when POST /api/cv/saved then 409 CV_LIMIT is returned", async () => {
+  test("should return 409 at the limit of 10 CVs", async () => {
     // Given
     const candidate = await createAccount("candidate");
     for (let number = 1; number <= 10; number++) {
@@ -43,7 +43,7 @@ describe("saved CVs", () => {
     expect(response.body).toEqual({ error: "CV_LIMIT", params: { max: 10 } });
   });
 
-  test("given a CV with an analysis when DELETE /api/cv/saved/:id then the analysis stays", async () => {
+  test("should keep the analysis after deleting the CV", async () => {
     // Given
     const candidate = await createCandidateWithProfile();
 
@@ -57,7 +57,7 @@ describe("saved CVs", () => {
   });
 
   // Missing or invalid CV id
-  test("given a missing CV when GET /api/cv/saved/:id then 404 CV_NOT_FOUND is returned", async () => {
+  test("should return 404 for a missing CV", async () => {
     // Given
     const id = "00000000-0000-4000-8000-000000000000";
     const { api } = await createAccount("candidate");
@@ -70,7 +70,7 @@ describe("saved CVs", () => {
     expect(response.body.error).toBe("CV_NOT_FOUND");
   });
 
-  test("given an invalid id when GET /api/cv/saved/:id then 404 CV_NOT_FOUND is returned", async () => {
+  test("should return 404 for an invalid id", async () => {
     // Given
     const id = "abc";
     const { api } = await createAccount("candidate");
@@ -86,7 +86,7 @@ describe("saved CVs", () => {
 
 describe("CV creator", () => {
   // Valid creator data
-  test("given valid creator data when POST /api/cv/saved/creator then the CV is stored as Markdown", async () => {
+  test("should store valid creator data as Markdown", async () => {
     // Given
     const { api } = await createAccount("candidate");
 
@@ -108,7 +108,7 @@ describe("CV creator", () => {
   });
 
   // Invalid creator data
-  test("given no headline when POST /api/cv/saved/creator then 400 CV_HEADLINE_REQUIRED is returned", async () => {
+  test("should return 400 without a headline", async () => {
     // Given
     const body = { name: "CV" };
     const code = "CV_HEADLINE_REQUIRED";
@@ -122,7 +122,7 @@ describe("CV creator", () => {
     expect(response.body.error).toBe(code);
   });
 
-  test("given no name when POST /api/cv/saved/creator then 400 CV_NAME_REQUIRED is returned", async () => {
+  test("should return 400 without a name", async () => {
     // Given
     const body = { headline: "Tester" };
     const code = "CV_NAME_REQUIRED";
@@ -136,7 +136,7 @@ describe("CV creator", () => {
     expect(response.body.error).toBe(code);
   });
 
-  test("given a too long phone when POST /api/cv/saved/creator then 400 CV_FIELD_TOO_LONG is returned", async () => {
+  test("should return 400 for a too long phone", async () => {
     // Given
     const body = { name: "CV", headline: "Tester", phone: "1".repeat(41) };
     const code = "CV_FIELD_TOO_LONG";
@@ -150,7 +150,7 @@ describe("CV creator", () => {
     expect(response.body.error).toBe(code);
   });
 
-  test("given too many skills when POST /api/cv/saved/creator then 400 CV_LIST_TOO_LONG is returned", async () => {
+  test("should return 400 for too many skills", async () => {
     // Given
     const body = {
       name: "CV",

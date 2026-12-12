@@ -27,7 +27,7 @@ const PDF = Buffer.from(
 
 describe("file upload", () => {
   // Accepted files
-  test("given a valid PDF file when POST /api/cv/parse then the text of the PDF is returned", async () => {
+  test("should return the text of a valid PDF", async () => {
     // Given
     const { api } = await createAccount("candidate");
 
@@ -46,7 +46,7 @@ describe("file upload", () => {
   });
 
   // Rejected files
-  test("given a text file named cv.pdf when POST /api/cv/parse then 400 FILE_NOT_PDF is returned", async () => {
+  test("should return 400 for a text file named cv.pdf", async () => {
     // Given
     const fileName = "cv.pdf";
     const status = 400;
@@ -63,7 +63,7 @@ describe("file upload", () => {
     expect(response.body.error).toBe(code);
   });
 
-  test("given an unsupported file format when POST /api/cv/parse then 415 FILE_UNSUPPORTED is returned", async () => {
+  test("should return 415 for an unsupported format", async () => {
     // Given
     const fileName = "cv.txt";
     const status = 415;
@@ -80,7 +80,7 @@ describe("file upload", () => {
     expect(response.body.error).toBe(code);
   });
 
-  test("given a file over 10 MB when POST /api/cv/parse then 413 FILE_TOO_LARGE is returned", async () => {
+  test("should return 413 for a file over 10 MB", async () => {
     // Given
     const { api } = await createAccount("candidate");
 
@@ -96,7 +96,7 @@ describe("file upload", () => {
 });
 
 describe("model key", () => {
-  test("given a valid key when POST /api/llm-keys then the key is stored encrypted and not returned", async () => {
+  test("should store the key encrypted and hide it", async () => {
     // Given
     const { api } = await createAccount("candidate");
     stubGroq();
@@ -111,7 +111,7 @@ describe("model key", () => {
     expect(row.api_key_enc.includes(llmKey().apiKey)).toBe(false);
   });
 
-  test("given a key rejected by the provider when POST /api/llm-keys then 422 AI_KEY_INVALID is returned and the key is not stored", async () => {
+  test("should return 422 and not store a rejected key", async () => {
     // Given
     const { api } = await createAccount("candidate");
     stubGroqError(401);
@@ -125,7 +125,7 @@ describe("model key", () => {
     expect(await selectRows("SELECT id FROM llm_keys")).toHaveLength(0);
   });
 
-  test("given no saved key when POST /api/cv/analyze then 409 LLM_KEY_REQUIRED is returned", async () => {
+  test("should return 409 for analysis without a key", async () => {
     // Given
     const candidate = await createAccount("candidate");
 
@@ -141,7 +141,7 @@ describe("model key", () => {
 });
 
 describe("CV analysis", () => {
-  test("given a valid model answer when POST /api/cv/analyze then the analysis with the system score is returned and saved", async () => {
+  test("should save the analysis with the system score", async () => {
     // Given
     const candidate = await createCandidateWithKey();
     stubGroq(modelAnswer());
@@ -167,7 +167,7 @@ describe("CV analysis", () => {
     ]);
   });
 
-  test("given a saved key when POST /api/cv/analyze then the user key, temperature 0 and a fixed seed are sent to the model", async () => {
+  test("should send the user key, temperature 0 and seed", async () => {
     // Given
     const candidate = await createCandidateWithKey();
     const requests = stubGroq(modelAnswer());
@@ -188,7 +188,7 @@ describe("CV analysis", () => {
     });
   });
 
-  test("given a CV when POST /api/cv/analyze then the CV text and the detected skills are sent to the model", async () => {
+  test("should send the CV text and detected skills", async () => {
     // Given
     const candidate = await createCandidateWithKey();
     const requests = stubGroq(modelAnswer());
@@ -202,7 +202,7 @@ describe("CV analysis", () => {
     expect(message).toMatch(/<wykryte>\n.*React.*\n<\/wykryte>/);
   });
 
-  test("given rewrites of sentences not in the CV when POST /api/cv/analyze then those rewrites are removed", async () => {
+  test("should remove rewrites of sentences not in the CV", async () => {
     // Given
     const candidate = await createCandidateWithKey();
     const real = { original: "Frontend Developer", improved: "A", reason: "B" };
@@ -218,7 +218,7 @@ describe("CV analysis", () => {
     expect(response.body.analysis.rewrites).toEqual([real]);
   });
 
-  test("given a skill review from the model when POST /api/cv/analyze then false positives are removed and missed skills are added", async () => {
+  test("should fix detected skills from the model review", async () => {
     // Given
     const candidate = await createCandidateWithKey();
     stubGroq(
@@ -240,7 +240,7 @@ describe("CV analysis", () => {
     );
   });
 
-  test("given an unknown skill from the model when POST /api/cv/analyze then the skill is stored as pending in the dictionary", async () => {
+  test("should store an unknown skill as pending", async () => {
     // Given
     const candidate = await createCandidateWithKey();
     stubGroq(
@@ -262,7 +262,7 @@ describe("CV analysis", () => {
 });
 
 describe("model errors", () => {
-  test("given invalid JSON from the model when POST /api/cv/analyze then the model request is retried", async () => {
+  test("should retry after invalid JSON", async () => {
     // Given
     const candidate = await createCandidateWithKey();
     const requests = stubGroq("{niepełny", modelAnswer());
@@ -277,7 +277,7 @@ describe("model errors", () => {
     expect(requests).toHaveLength(2);
   });
 
-  test("given an incomplete model answer when POST /api/cv/analyze then the model request is retried with another seed", async () => {
+  test("should retry an incomplete answer with a new seed", async () => {
     // Given
     const candidate = await createCandidateWithKey();
     const requests = stubGroq(modelAnswer({ summary: "" }), modelAnswer());
@@ -292,7 +292,7 @@ describe("model errors", () => {
     expect(requests.map((request) => request.body.seed)).toEqual([7, 8]);
   });
 
-  test("given two incomplete model answers when POST /api/cv/analyze then 502 AI_EMPTY_RESPONSE is returned and no analysis is saved", async () => {
+  test("should return 502 after two incomplete answers", async () => {
     // Given
     const candidate = await createCandidateWithKey();
     stubGroq({});
@@ -308,7 +308,7 @@ describe("model errors", () => {
     expect(await selectRows("SELECT id FROM analyses")).toHaveLength(0);
   });
 
-  test("given a key that stopped working when POST /api/cv/analyze then 422 AI_KEY_INVALID is returned", async () => {
+  test("should return 422 for a key that stopped working", async () => {
     // Given
     const candidate = await createCandidateWithKey();
     stubGroqError(401);

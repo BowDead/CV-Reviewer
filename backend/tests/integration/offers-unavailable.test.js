@@ -3,7 +3,7 @@ import { createCandidateWithProfile } from "../helpers/data.js";
 import { stubSolidJobs, stubSolidJobsError } from "../helpers/network.js";
 
 describe("unavailable offers service", () => {
-  test("given Solid.Jobs down and then back when GET /api/offers then 502 SOLIDJOBS_ERROR and then 200 are returned without a restart", async () => {
+  test("should recover after Solid.Jobs comes back", async () => {
     // Given
     const candidate = await createCandidateWithProfile();
     stubSolidJobsError(500);

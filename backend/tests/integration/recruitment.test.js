@@ -16,7 +16,7 @@ function respond({ candidate, invitation }, body) {
 }
 
 describe("candidate search", () => {
-  test("given published and unpublished profiles when GET /api/candidates then only the published profiles are returned", async () => {
+  test("should return only published profiles", async () => {
     // Given
     const published = await createCandidateWithProfile();
     await createCandidateWithProfile({ published: false });
@@ -31,7 +31,7 @@ describe("candidate search", () => {
     ]);
   });
 
-  test("given a position when GET /api/candidates with positionId then the match of each candidate is returned", async () => {
+  test("should return each candidate's match for position", async () => {
     // Given
     await createCandidateWithProfile();
     const employer = await createAccount("employer");
@@ -49,7 +49,7 @@ describe("candidate search", () => {
     });
   });
 
-  test("given a candidate profile when GET /api/candidates/:id then the candidate's email is not returned", async () => {
+  test("should not return the candidate's email", async () => {
     // Given
     const candidate = await createCandidateWithProfile();
     const { api } = await createAccount("employer");
@@ -64,7 +64,7 @@ describe("candidate search", () => {
 });
 
 describe("invitation", () => {
-  test("given a sent invitation when the candidate calls GET /api/invitations then the invitation is unread", async () => {
+  test("should show a sent invitation as unread", async () => {
     // Given
     const { candidate, invitation } = await createInvitation();
 
@@ -81,7 +81,7 @@ describe("invitation", () => {
     ]);
   });
 
-  test("given an existing invitation when POST /api/positions/:id/invitations then 409 INVITATION_EXISTS is returned", async () => {
+  test("should return 409 for a repeated invitation", async () => {
     // Given
     const { candidate, employer, position } = await createInvitation();
 
@@ -95,7 +95,7 @@ describe("invitation", () => {
     expect(response.body.error).toBe("INVITATION_EXISTS");
   });
 
-  test("given an unpublished profile when POST /api/positions/:id/invitations then 404 CANDIDATE_NOT_FOUND is returned", async () => {
+  test("should return 404 for an unpublished profile", async () => {
     // Given
     const candidate = await createCandidateWithProfile({ published: false });
     const employer = await createAccount("employer");
@@ -111,7 +111,7 @@ describe("invitation", () => {
     expect(response.body.error).toBe("CANDIDATE_NOT_FOUND");
   });
 
-  test("given an outsider when GET /api/invitations/:id/messages then 404 INVITATION_NOT_FOUND is returned", async () => {
+  test("should hide messages from an outsider", async () => {
     // Given
     const { invitation } = await createInvitation();
     const stranger = await createAccount("employer");
@@ -128,7 +128,7 @@ describe("invitation", () => {
 });
 
 describe("invitation answer", () => {
-  test("given a pending invitation when POST /api/invitations/:id/respond with accept then the email and the CV are shared with the employer", async () => {
+  test("should share email and CV after acceptance", async () => {
     // Given
     const context = await createInvitation();
     const { candidate, employer, invitation } = context;
@@ -150,7 +150,7 @@ describe("invitation answer", () => {
     expect(cv.text).toBe(CV_TEXT);
   });
 
-  test("given a pending invitation when GET /api/invitations and GET /api/invitations/:id/cv then the email is hidden and 404 SHARED_CV_NOT_FOUND is returned", async () => {
+  test("should hide email and CV before an answer", async () => {
     // Given
     const { employer, invitation } = await createInvitation();
 
@@ -164,7 +164,7 @@ describe("invitation answer", () => {
     expect(cv.body.error).toBe("SHARED_CV_NOT_FOUND");
   });
 
-  test("given another candidate's CV when POST /api/invitations/:id/respond then 404 CV_NOT_FOUND is returned", async () => {
+  test("should return 404 for another candidate's CV", async () => {
     // Given
     const context = await createInvitation();
     const stranger = await createAccount("candidate");
@@ -180,7 +180,7 @@ describe("invitation answer", () => {
     expect(response.body.error).toBe("CV_NOT_FOUND");
   });
 
-  test("given a declined invitation when POST /api/invitations/:id/messages then 409 INVITATION_CLOSED is returned", async () => {
+  test("should return 409 for a message after decline", async () => {
     // Given
     const context = await createInvitation();
     const { employer, invitation } = context;
@@ -196,7 +196,7 @@ describe("invitation answer", () => {
     expect(response.body.error).toBe("INVITATION_CLOSED");
   });
 
-  test("given an answered invitation when POST /api/invitations/:id/respond then 409 INVITATION_ALREADY_ANSWERED is returned", async () => {
+  test("should return 409 for a second answer", async () => {
     // Given
     const context = await createInvitation();
     await respond(context, { accept: false }).expect(200);
@@ -213,7 +213,7 @@ describe("invitation answer", () => {
 });
 
 describe("conversation", () => {
-  test("given messages from both sides when GET /api/invitations/:id/messages then the messages are in sending order", async () => {
+  test("should return messages in sending order", async () => {
     // Given
     const { candidate, employer, invitation } = await createInvitation();
     const path = `/api/invitations/${invitation.id}/messages`;
@@ -231,7 +231,7 @@ describe("conversation", () => {
     ]);
   });
 
-  test("given an unread invitation when the candidate calls GET /api/invitations/:id/messages then the invitation is marked as read", async () => {
+  test("should mark the invitation as read when opened", async () => {
     // Given
     const { candidate, invitation } = await createInvitation();
 
@@ -245,7 +245,7 @@ describe("conversation", () => {
     expect(response.body.invitations[0].unread).toBe(false);
   });
 
-  test("given two employers when the second calls GET /api/invitations then only the second employer's invitations are returned", async () => {
+  test("should return only the employer's own invitations", async () => {
     // Given
     const { candidate } = await createInvitation();
     const other = await createAccount("employer");

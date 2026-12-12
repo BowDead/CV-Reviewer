@@ -31,7 +31,7 @@ function findCriterion(result, id) {
 
 describe("criteria checked by the system", () => {
   // CV length thresholds
-  test("given 149 words when scoreCv then length level is 0", () => {
+  test("should give length level 0 for 149 words", () => {
     // Given
     const count = 149;
     const level = 0;
@@ -44,7 +44,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "length").level).toBe(level);
   });
 
-  test("given 150 words when scoreCv then length level is 1", () => {
+  test("should give length level 1 for 150 words", () => {
     // Given
     const count = 150;
     const level = 1;
@@ -57,7 +57,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "length").level).toBe(level);
   });
 
-  test("given 249 words when scoreCv then length level is 1", () => {
+  test("should give length level 1 for 249 words", () => {
     // Given
     const count = 249;
     const level = 1;
@@ -70,7 +70,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "length").level).toBe(level);
   });
 
-  test("given 250 words when scoreCv then length level is 2", () => {
+  test("should give length level 2 for 250 words", () => {
     // Given
     const count = 250;
     const level = 2;
@@ -83,7 +83,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "length").level).toBe(level);
   });
 
-  test("given 1200 words when scoreCv then length level is 2", () => {
+  test("should give length level 2 for 1200 words", () => {
     // Given
     const count = 1200;
     const level = 2;
@@ -96,7 +96,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "length").level).toBe(level);
   });
 
-  test("given 1201 words when scoreCv then length level is 1", () => {
+  test("should give length level 1 for 1201 words", () => {
     // Given
     const count = 1201;
     const level = 1;
@@ -109,7 +109,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "length").level).toBe(level);
   });
 
-  test("given 1800 words when scoreCv then length level is 1", () => {
+  test("should give length level 1 for 1800 words", () => {
     // Given
     const count = 1800;
     const level = 1;
@@ -122,7 +122,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "length").level).toBe(level);
   });
 
-  test("given 1801 words when scoreCv then length level is 0", () => {
+  test("should give length level 0 for 1801 words", () => {
     // Given
     const count = 1801;
     const level = 0;
@@ -136,7 +136,7 @@ describe("criteria checked by the system", () => {
   });
 
   // Skills count thresholds
-  test("given 3 skills when scoreCv then skills count level is 0", () => {
+  test("should give skills level 0 for 3 skills", () => {
     // Given
     const count = 3;
     const level = 0;
@@ -149,7 +149,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "skillsCount").level).toBe(level);
   });
 
-  test("given 4 skills when scoreCv then skills count level is 1", () => {
+  test("should give skills level 1 for 4 skills", () => {
     // Given
     const count = 4;
     const level = 1;
@@ -162,7 +162,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "skillsCount").level).toBe(level);
   });
 
-  test("given 7 skills when scoreCv then skills count level is 1", () => {
+  test("should give skills level 1 for 7 skills", () => {
     // Given
     const count = 7;
     const level = 1;
@@ -175,7 +175,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "skillsCount").level).toBe(level);
   });
 
-  test("given 8 skills when scoreCv then skills count level is 2", () => {
+  test("should give skills level 2 for 8 skills", () => {
     // Given
     const count = 8;
     const level = 2;
@@ -189,7 +189,7 @@ describe("criteria checked by the system", () => {
   });
 
   // Contact data
-  test("given no contact data when scoreCv then contact level is 0", () => {
+  test("should give contact level 0 without contact data", () => {
     // Given
     const level = 0;
     const text = "CV";
@@ -201,7 +201,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "contact").level).toBe(level);
   });
 
-  test("given only an email when scoreCv then contact level is 1", () => {
+  test("should give contact level 1 for only an email", () => {
     // Given
     const level = 1;
     const text = "jan@example.com";
@@ -213,7 +213,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "contact").level).toBe(level);
   });
 
-  test("given an email and a phone when scoreCv then contact level is 2", () => {
+  test("should give contact level 2 for email and phone", () => {
     // Given
     const level = 2;
     const text = "jan@example.com 600 700 800";
@@ -225,7 +225,7 @@ describe("criteria checked by the system", () => {
     expect(findCriterion(result, "contact").level).toBe(level);
   });
 
-  test("given anonymized contact data when scoreCv then contact level is 2", () => {
+  test("should give contact level 2 for anonymized data", () => {
     // Given
     const level = 2;
     const text = "[EMAIL] [TELEFON]";
@@ -239,7 +239,7 @@ describe("criteria checked by the system", () => {
 });
 
 describe("criteria rated by the model", () => {
-  test("given a quote present in the CV when scoreCv then the level is kept", () => {
+  test("should keep the level for a quote in the CV", () => {
     // Given
     const answers = [answer("metrics", 2, QUOTE)];
 
@@ -253,7 +253,7 @@ describe("criteria rated by the model", () => {
     });
   });
 
-  test("given a quote not in the CV when scoreCv then the level drops by 1 and the quote is removed", () => {
+  test("should lower the level for a quote not in the CV", () => {
     // Given
     const invented = "Wzrost sprzedaży o 90%";
     const answers = [answer("metrics", 2, invented)];
@@ -268,7 +268,7 @@ describe("criteria rated by the model", () => {
     });
   });
 
-  test("given a criterion without a required quote when scoreCv then the level is kept", () => {
+  test("should keep the level when no quote is required", () => {
     // Given
     const answers = [answer("correctness", 2)];
 
@@ -279,7 +279,7 @@ describe("criteria rated by the model", () => {
     expect(findCriterion(result, "correctness").level).toBe(2);
   });
 
-  test("given no model answer for a criterion when scoreCv then the criterion is not rated", () => {
+  test("should leave a criterion without answer unrated", () => {
     // Given
     const answers = [];
 
@@ -292,7 +292,7 @@ describe("criteria rated by the model", () => {
 });
 
 describe("final score", () => {
-  test("given rated and unrated criteria when scoreCv then the category score uses only rated ones", () => {
+  test("should score a category by rated criteria only", () => {
     // Given
     const answers = [answer("consistency", 0), answer("correctness", 2)];
 
@@ -303,7 +303,7 @@ describe("final score", () => {
     expect(findCategory(result, "Język i styl").score).toBe(5);
   });
 
-  test("given a category without rated criteria when scoreCv then the category has no score", () => {
+  test("should not score a category with no rated criteria", () => {
     // Given
     const answers = [];
 
@@ -314,7 +314,7 @@ describe("final score", () => {
     expect(findCategory(result, "Doświadczenie").score).toBeNull();
   });
 
-  test("given rated categories when scoreCv then the overall score is their average", () => {
+  test("should average categories into the overall score", () => {
     // Given
     const text = `jan@example.com 600 700 800 github.com/jan ${words(300)}`;
     const answers = [answer("correctness", 0)];
@@ -333,7 +333,7 @@ describe("final score", () => {
     expect(result.overallScore).toBe(7.5);
   });
 
-  test("given the same data twice when scoreCv then the results are equal", () => {
+  test("should return equal results for the same data", () => {
     // Given
     const answers = [answer("metrics", 2, QUOTE)];
 
@@ -348,7 +348,7 @@ describe("final score", () => {
 
 describe("quote checking", () => {
   // Quotes with formatting differences
-  test("given a quote differing in letter case when containsQuote then the quote is found", () => {
+  test("should find a quote in another letter case", () => {
     // Given
     const quote = "SKRÓCENIE CZASU odpowiedzi o 40%";
     const text = `- ${QUOTE}`;
@@ -360,7 +360,7 @@ describe("quote checking", () => {
     expect(result).toBe(true);
   });
 
-  test("given a quote differing in Markdown marks when containsQuote then the quote is found", () => {
+  test("should find a quote despite Markdown marks", () => {
     // Given
     const quote = "**Skrócenie czasu** odpowiedzi o 40%";
     const text = `- ${QUOTE}`;
@@ -372,7 +372,7 @@ describe("quote checking", () => {
     expect(result).toBe(true);
   });
 
-  test("given a quote differing in whitespace when containsQuote then the quote is found", () => {
+  test("should find a quote despite other whitespace", () => {
     // Given
     const quote = "Skrócenie   czasu\nodpowiedzi o 40%";
     const text = `- ${QUOTE}`;
@@ -385,7 +385,7 @@ describe("quote checking", () => {
   });
 
   // Empty quote
-  test("given an empty quote when containsQuote then the quote is not found", () => {
+  test("should not find an empty quote", () => {
     // Given
     const quote = "  ";
 
@@ -397,7 +397,7 @@ describe("quote checking", () => {
   });
 
   // Rewrites
-  test("given rewrites of sentences not in the CV when keepRewritesFromCv then those rewrites are removed", () => {
+  test("should remove rewrites of sentences not in the CV", () => {
     // Given
     const fromCv = { original: QUOTE, improved: "A", reason: "B" };
     const invented = { original: "Kierowanie zespołem", improved: "C" };

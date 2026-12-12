@@ -8,7 +8,7 @@ import {
 
 describe("access without login", () => {
   // Routes that require login
-  test("given a guest when GET /api/cv/saved then 401 AUTH_REQUIRED is returned", async () => {
+  test("should return 401 for GET /api/cv/saved", async () => {
     // Given
     const path = "/api/cv/saved";
 
@@ -20,7 +20,7 @@ describe("access without login", () => {
     expect(response.body.error).toBe("AUTH_REQUIRED");
   });
 
-  test("given a guest when GET /api/analyses then 401 AUTH_REQUIRED is returned", async () => {
+  test("should return 401 for GET /api/analyses", async () => {
     // Given
     const path = "/api/analyses";
 
@@ -32,7 +32,7 @@ describe("access without login", () => {
     expect(response.body.error).toBe("AUTH_REQUIRED");
   });
 
-  test("given a guest when GET /api/llm-keys then 401 AUTH_REQUIRED is returned", async () => {
+  test("should return 401 for GET /api/llm-keys", async () => {
     // Given
     const path = "/api/llm-keys";
 
@@ -44,7 +44,7 @@ describe("access without login", () => {
     expect(response.body.error).toBe("AUTH_REQUIRED");
   });
 
-  test("given a guest when GET /api/skills then 401 AUTH_REQUIRED is returned", async () => {
+  test("should return 401 for GET /api/skills", async () => {
     // Given
     const path = "/api/skills";
 
@@ -56,7 +56,7 @@ describe("access without login", () => {
     expect(response.body.error).toBe("AUTH_REQUIRED");
   });
 
-  test("given a guest when GET /api/github/repositories then 401 AUTH_REQUIRED is returned", async () => {
+  test("should return 401 for GET /api/github/repositories", async () => {
     // Given
     const path = "/api/github/repositories";
 
@@ -68,7 +68,7 @@ describe("access without login", () => {
     expect(response.body.error).toBe("AUTH_REQUIRED");
   });
 
-  test("given a guest when GET /api/offers then 401 AUTH_REQUIRED is returned", async () => {
+  test("should return 401 for GET /api/offers", async () => {
     // Given
     const path = "/api/offers";
 
@@ -80,7 +80,7 @@ describe("access without login", () => {
     expect(response.body.error).toBe("AUTH_REQUIRED");
   });
 
-  test("given a guest when GET /api/profile then 401 AUTH_REQUIRED is returned", async () => {
+  test("should return 401 for GET /api/profile", async () => {
     // Given
     const path = "/api/profile";
 
@@ -92,7 +92,7 @@ describe("access without login", () => {
     expect(response.body.error).toBe("AUTH_REQUIRED");
   });
 
-  test("given a guest when GET /api/positions then 401 AUTH_REQUIRED is returned", async () => {
+  test("should return 401 for GET /api/positions", async () => {
     // Given
     const path = "/api/positions";
 
@@ -104,7 +104,7 @@ describe("access without login", () => {
     expect(response.body.error).toBe("AUTH_REQUIRED");
   });
 
-  test("given a guest when GET /api/candidates then 401 AUTH_REQUIRED is returned", async () => {
+  test("should return 401 for GET /api/candidates", async () => {
     // Given
     const path = "/api/candidates";
 
@@ -116,7 +116,7 @@ describe("access without login", () => {
     expect(response.body.error).toBe("AUTH_REQUIRED");
   });
 
-  test("given a guest when GET /api/invitations then 401 AUTH_REQUIRED is returned", async () => {
+  test("should return 401 for GET /api/invitations", async () => {
     // Given
     const path = "/api/invitations";
 
@@ -128,7 +128,7 @@ describe("access without login", () => {
     expect(response.body.error).toBe("AUTH_REQUIRED");
   });
 
-  test("given a guest when GET /api/admin/users then 401 AUTH_REQUIRED is returned", async () => {
+  test("should return 401 for GET /api/admin/users", async () => {
     // Given
     const path = "/api/admin/users";
 
@@ -143,7 +143,7 @@ describe("access without login", () => {
 
 describe("access by role", () => {
   // Routes forbidden for a role
-  test("given the candidate role when GET /api/positions then 403 FORBIDDEN is returned", async () => {
+  test("should deny candidate GET /api/positions", async () => {
     // Given
     const role = "candidate";
     const path = "/api/positions";
@@ -157,7 +157,7 @@ describe("access by role", () => {
     expect(response.body.error).toBe("FORBIDDEN");
   });
 
-  test("given the candidate role when GET /api/candidates then 403 FORBIDDEN is returned", async () => {
+  test("should deny candidate GET /api/candidates", async () => {
     // Given
     const role = "candidate";
     const path = "/api/candidates";
@@ -171,7 +171,7 @@ describe("access by role", () => {
     expect(response.body.error).toBe("FORBIDDEN");
   });
 
-  test("given the candidate role when GET /api/admin/users then 403 FORBIDDEN is returned", async () => {
+  test("should deny candidate GET /api/admin/users", async () => {
     // Given
     const role = "candidate";
     const path = "/api/admin/users";
@@ -185,7 +185,7 @@ describe("access by role", () => {
     expect(response.body.error).toBe("FORBIDDEN");
   });
 
-  test("given the employer role when GET /api/cv/saved then 403 FORBIDDEN is returned", async () => {
+  test("should deny employer GET /api/cv/saved", async () => {
     // Given
     const role = "employer";
     const path = "/api/cv/saved";
@@ -199,7 +199,7 @@ describe("access by role", () => {
     expect(response.body.error).toBe("FORBIDDEN");
   });
 
-  test("given the employer role when GET /api/analyses then 403 FORBIDDEN is returned", async () => {
+  test("should deny employer GET /api/analyses", async () => {
     // Given
     const role = "employer";
     const path = "/api/analyses";
@@ -213,7 +213,7 @@ describe("access by role", () => {
     expect(response.body.error).toBe("FORBIDDEN");
   });
 
-  test("given the employer role when GET /api/profile then 403 FORBIDDEN is returned", async () => {
+  test("should deny employer GET /api/profile", async () => {
     // Given
     const role = "employer";
     const path = "/api/profile";
@@ -227,7 +227,7 @@ describe("access by role", () => {
     expect(response.body.error).toBe("FORBIDDEN");
   });
 
-  test("given the employer role when GET /api/admin/users then 403 FORBIDDEN is returned", async () => {
+  test("should deny employer GET /api/admin/users", async () => {
     // Given
     const role = "employer";
     const path = "/api/admin/users";
@@ -242,7 +242,7 @@ describe("access by role", () => {
   });
 
   // Routes open for the admin
-  test("given the admin role when GET /api/cv/saved then 200 is returned", async () => {
+  test("should allow admin GET /api/cv/saved", async () => {
     // Given
     const path = "/api/cv/saved";
     const { api } = await createAccount("admin");
@@ -254,7 +254,7 @@ describe("access by role", () => {
     expect(response.status).toBe(200);
   });
 
-  test("given the admin role when GET /api/positions then 200 is returned", async () => {
+  test("should allow admin GET /api/positions", async () => {
     // Given
     const path = "/api/positions";
     const { api } = await createAccount("admin");
@@ -266,7 +266,7 @@ describe("access by role", () => {
     expect(response.status).toBe(200);
   });
 
-  test("given the admin role when GET /api/admin/users then 200 is returned", async () => {
+  test("should allow admin GET /api/admin/users", async () => {
     // Given
     const path = "/api/admin/users";
     const { api } = await createAccount("admin");
@@ -280,7 +280,7 @@ describe("access by role", () => {
 });
 
 describe("access to other users' data", () => {
-  test("given another candidate's CV when GET /api/cv/saved/:id then 404 CV_NOT_FOUND is returned", async () => {
+  test("should return 404 for another candidate's CV", async () => {
     // Given
     const owner = await createAccount("candidate");
     const stranger = await createAccount("candidate");
@@ -294,7 +294,7 @@ describe("access to other users' data", () => {
     expect(response.body.error).toBe("CV_NOT_FOUND");
   });
 
-  test("given another candidate's CV when DELETE /api/cv/saved/:id then 404 is returned and the CV stays", async () => {
+  test("should not delete another candidate's CV", async () => {
     // Given
     const owner = await createAccount("candidate");
     const stranger = await createAccount("candidate");
@@ -308,7 +308,7 @@ describe("access to other users' data", () => {
     await owner.api.get(`/api/cv/saved/${cv.id}`).expect(200);
   });
 
-  test("given another candidate's analysis when GET /api/analyses/:id then 404 ANALYSIS_NOT_FOUND is returned", async () => {
+  test("should return 404 for another candidate's analysis", async () => {
     // Given
     const owner = await createCandidateWithProfile();
     const stranger = await createAccount("candidate");
@@ -323,7 +323,7 @@ describe("access to other users' data", () => {
     expect(response.body.error).toBe("ANALYSIS_NOT_FOUND");
   });
 
-  test("given another employer's position when PUT /api/positions/:id then 404 is returned and the position stays unchanged", async () => {
+  test("should not update another employer's position", async () => {
     // Given
     const owner = await createAccount("employer");
     const stranger = await createAccount("employer");

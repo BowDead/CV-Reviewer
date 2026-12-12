@@ -7,7 +7,7 @@ const TEXT = Buffer.from("zwykły tekst");
 
 describe("file type detection", () => {
   // Accepted files
-  test("given a valid PDF named cv.pdf when detectCvKind then pdf is returned", () => {
+  test("should return pdf for a valid cv.pdf", () => {
     // Given
     const fileName = "cv.pdf";
     const buffer = PDF;
@@ -20,7 +20,7 @@ describe("file type detection", () => {
     expect(result).toBe(expected);
   });
 
-  test("given a valid PDF named CV.PDF when detectCvKind then pdf is returned", () => {
+  test("should return pdf for a valid CV.PDF", () => {
     // Given
     const fileName = "CV.PDF";
     const buffer = PDF;
@@ -33,7 +33,7 @@ describe("file type detection", () => {
     expect(result).toBe(expected);
   });
 
-  test("given a valid DOCX named cv.docx when detectCvKind then docx is returned", () => {
+  test("should return docx for a valid cv.docx", () => {
     // Given
     const fileName = "cv.docx";
     const buffer = DOCX;
@@ -47,7 +47,7 @@ describe("file type detection", () => {
   });
 
   // Rejected files
-  test("given a text named .pdf when detectCvKind then FILE_NOT_PDF is thrown", () => {
+  test("should throw FILE_NOT_PDF for text named .pdf", () => {
     // Given
     const fileName = "cv.pdf";
     const buffer = TEXT;
@@ -61,7 +61,7 @@ describe("file type detection", () => {
     expect(act).toThrow(expect.objectContaining({ code, status }));
   });
 
-  test("given a text named .docx when detectCvKind then FILE_NOT_DOCX is thrown", () => {
+  test("should throw FILE_NOT_DOCX for text named .docx", () => {
     // Given
     const fileName = "cv.docx";
     const buffer = TEXT;
@@ -75,7 +75,7 @@ describe("file type detection", () => {
     expect(act).toThrow(expect.objectContaining({ code, status }));
   });
 
-  test("given a PDF named .docx when detectCvKind then FILE_NOT_DOCX is thrown", () => {
+  test("should throw FILE_NOT_DOCX for PDF named .docx", () => {
     // Given
     const fileName = "cv.docx";
     const buffer = PDF;
@@ -89,7 +89,7 @@ describe("file type detection", () => {
     expect(act).toThrow(expect.objectContaining({ code, status }));
   });
 
-  test("given an unsupported extension when detectCvKind then FILE_UNSUPPORTED is thrown", () => {
+  test("should throw FILE_UNSUPPORTED for other extension", () => {
     // Given
     const fileName = "cv.txt";
     const buffer = TEXT;
@@ -103,7 +103,7 @@ describe("file type detection", () => {
     expect(act).toThrow(expect.objectContaining({ code, status }));
   });
 
-  test("given no extension when detectCvKind then FILE_UNSUPPORTED is thrown", () => {
+  test("should throw FILE_UNSUPPORTED without extension", () => {
     // Given
     const fileName = "cv";
     const buffer = PDF;

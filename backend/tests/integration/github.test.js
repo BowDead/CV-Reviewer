@@ -63,7 +63,7 @@ function findGroqRequest(requests) {
 }
 
 describe("GitHub account", () => {
-  test("given a GitHub profile URL when PUT /api/github/account then the login is returned and stored encrypted", async () => {
+  test("should store the login from a URL encrypted", async () => {
     // Given
     const candidate = await createCandidateWithKey();
     stubGithub(LOGIN, [], {});
@@ -79,7 +79,7 @@ describe("GitHub account", () => {
     expect(row.github_login_enc.includes(LOGIN)).toBe(false);
   });
 
-  test("given a login missing on GitHub when PUT /api/github/account then 404 GITHUB_USER_NOT_FOUND is returned", async () => {
+  test("should return 404 for a login missing on GitHub", async () => {
     // Given
     const candidate = await createCandidateWithKey();
     stubGithub(LOGIN, [], {});
@@ -94,7 +94,7 @@ describe("GitHub account", () => {
     expect(response.body.error).toBe("GITHUB_USER_NOT_FOUND");
   });
 
-  test("given no connected GitHub account when POST /api/github/repositories/analyze then 409 GITHUB_ACCOUNT_REQUIRED is returned", async () => {
+  test("should return 409 for analysis without an account", async () => {
     // Given
     const candidate = await createCandidateWithKey();
 
@@ -110,7 +110,7 @@ describe("GitHub account", () => {
 });
 
 describe("repository analysis", () => {
-  test("given skills from the system and the model when POST /api/github/repositories/analyze then the skills from both are combined", async () => {
+  test("should combine skills from the system and model", async () => {
     // Given
     const candidate = await createCandidateWithGithub(
       undefined,
@@ -138,7 +138,7 @@ describe("repository analysis", () => {
     ]);
   });
 
-  test("given a README with the login when POST /api/github/repositories/analyze then the model gets no login and temperature 0", async () => {
+  test("should send no login and temperature 0", async () => {
     // Given
     const candidate = await createCandidateWithGithub();
 
@@ -152,7 +152,7 @@ describe("repository analysis", () => {
     expect(body.messages[1].content).not.toContain(LOGIN);
   });
 
-  test("given forks and empty repositories when POST /api/github/repositories/analyze then those repositories are skipped", async () => {
+  test("should skip forks and empty repositories", async () => {
     // Given
     const candidate = await createCandidateWithGithub([
       repository(1, "sklep"),
@@ -171,7 +171,7 @@ describe("repository analysis", () => {
     ]);
   });
 
-  test("given unchanged repositories when POST /api/github/repositories/analyze again then those repositories are not sent to the model", async () => {
+  test("should not send unchanged repositories again", async () => {
     // Given
     const candidate = await createCandidateWithGithub();
     await analyze(candidate).expect(200);
@@ -187,7 +187,7 @@ describe("repository analysis", () => {
     expect(findGroqRequest(requests)).toBeUndefined();
   });
 
-  test("given a repository removed from GitHub when POST /api/github/repositories/analyze again then the repository is removed", async () => {
+  test("should remove a repository deleted on GitHub", async () => {
     // Given
     const candidate = await createCandidateWithGithub();
     await analyze(candidate).expect(200);
@@ -204,7 +204,7 @@ describe("repository analysis", () => {
     ]);
   });
 
-  test("given an exhausted GitHub rate limit when POST /api/github/repositories/analyze then 429 GITHUB_RATE_LIMIT with the wait time is returned", async () => {
+  test("should return 429 with wait time at rate limit", async () => {
     // Given
     const candidate = await createCandidateWithGithub();
     stubGithubLimit(Date.now() + 5 * 60_000);
@@ -222,7 +222,7 @@ describe("repository analysis", () => {
 });
 
 describe("repositories in CV analysis", () => {
-  test("given analyzed repositories when POST /api/cv/analyze then the repositories are sent only with useGithub and without the login", async () => {
+  test("should send repositories only with useGithub", async () => {
     // Given
     const candidate = await createCandidateWithGithub();
     await analyze(candidate).expect(200);

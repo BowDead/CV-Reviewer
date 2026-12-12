@@ -11,7 +11,7 @@ function toLabels(segments) {
 
 describe("personal data anonymization", () => {
   // Personal data replaced with labels
-  test("given an email when anonymize then the email is replaced with [EMAIL]", () => {
+  test("should replace an email with [EMAIL]", () => {
     // Given
     const text = "Kontakt: jan.kowalski@example.com";
     const expected = "Kontakt: [EMAIL]";
@@ -23,7 +23,7 @@ describe("personal data anonymization", () => {
     expect(toLabels(segments)).toBe(expected);
   });
 
-  test("given a phone with spaces when anonymize then the phone is replaced with [TELEFON]", () => {
+  test("should replace a phone with spaces with [TELEFON]", () => {
     // Given
     const text = "Tel: 600 700 800";
     const expected = "Tel: [TELEFON]";
@@ -35,7 +35,7 @@ describe("personal data anonymization", () => {
     expect(toLabels(segments)).toBe(expected);
   });
 
-  test("given a phone with a prefix when anonymize then the phone is replaced with [TELEFON]", () => {
+  test("should replace a phone with prefix with [TELEFON]", () => {
     // Given
     const text = "Tel: +48 600-700-800";
     const expected = "Tel: [TELEFON]";
@@ -47,7 +47,7 @@ describe("personal data anonymization", () => {
     expect(toLabels(segments)).toBe(expected);
   });
 
-  test("given a PESEL number when anonymize then the PESEL is replaced with [PESEL]", () => {
+  test("should replace a PESEL number with [PESEL]", () => {
     // Given
     const text = "PESEL: 90010112345";
     const expected = "PESEL: [PESEL]";
@@ -59,7 +59,7 @@ describe("personal data anonymization", () => {
     expect(toLabels(segments)).toBe(expected);
   });
 
-  test("given a GitHub profile when anonymize then the link is replaced with [LINK GITHUB]", () => {
+  test("should replace a GitHub link with [LINK GITHUB]", () => {
     // Given
     const text = "https://github.com/jkowalski";
     const expected = "[LINK GITHUB]";
@@ -71,7 +71,7 @@ describe("personal data anonymization", () => {
     expect(toLabels(segments)).toBe(expected);
   });
 
-  test("given a LinkedIn profile when anonymize then the link is replaced with [LINK LINKEDIN]", () => {
+  test("should replace LinkedIn link with [LINK LINKEDIN]", () => {
     // Given
     const text = "linkedin.com/in/jkowalski";
     const expected = "[LINK LINKEDIN]";
@@ -83,7 +83,7 @@ describe("personal data anonymization", () => {
     expect(toLabels(segments)).toBe(expected);
   });
 
-  test("given another link when anonymize then the link is replaced with [LINK]", () => {
+  test("should replace another link with [LINK]", () => {
     // Given
     const text = "Blog: https://moj-blog.pl";
     const expected = "Blog: [LINK]";
@@ -95,7 +95,7 @@ describe("personal data anonymization", () => {
     expect(toLabels(segments)).toBe(expected);
   });
 
-  test("given an address with a street when anonymize then the address is replaced with [ADRES]", () => {
+  test("should replace a street address with [ADRES]", () => {
     // Given
     const text = "Adres: ul. Długa 12/3";
     const expected = "Adres: [ADRES]";
@@ -107,7 +107,7 @@ describe("personal data anonymization", () => {
     expect(toLabels(segments)).toBe(expected);
   });
 
-  test("given an address without a street when anonymize then the address is replaced with [ADRES]", () => {
+  test("should replace address without street with [ADRES]", () => {
     // Given
     const text = "Lipowa 5, 33-100 Tarnów";
     const expected = "[ADRES]";
@@ -119,7 +119,7 @@ describe("personal data anonymization", () => {
     expect(toLabels(segments)).toBe(expected);
   });
 
-  test("given a postal code when anonymize then the postal code is replaced with [KOD POCZTOWY]", () => {
+  test("should replace a postal code with [KOD POCZTOWY]", () => {
     // Given
     const text = "Okolice 33-100";
     const expected = "Okolice [KOD POCZTOWY]";
@@ -131,7 +131,7 @@ describe("personal data anonymization", () => {
     expect(toLabels(segments)).toBe(expected);
   });
 
-  test("given a birth date when anonymize then the date is replaced with [DATA]", () => {
+  test("should replace a birth date with [DATA]", () => {
     // Given
     const text = "Data urodzenia: 01.02.1999";
     const expected = "Data urodzenia: [DATA]";
@@ -144,7 +144,7 @@ describe("personal data anonymization", () => {
   });
 
   // Ordinary CV content left unchanged
-  test("given an employment period when anonymize then the period stays unchanged", () => {
+  test("should keep an employment period", () => {
     // Given
     const text = "Programista, 2019 - 2023";
 
@@ -155,7 +155,7 @@ describe("personal data anonymization", () => {
     expect(toLabels(segments)).toBe(text);
   });
 
-  test("given a number of users when anonymize then the number stays unchanged", () => {
+  test("should keep a number of users", () => {
     // Given
     const text = "Aplikacja dla 15000 osób";
 
@@ -166,7 +166,7 @@ describe("personal data anonymization", () => {
     expect(toLabels(segments)).toBe(text);
   });
 
-  test("given technology names when anonymize then the names stay unchanged", () => {
+  test("should keep technology names", () => {
     // Given
     const text = "Node.js, ASP.NET, C++";
 
@@ -178,7 +178,7 @@ describe("personal data anonymization", () => {
   });
 
   // Whole CV text
-  test("given a full name repeated in the text when anonymize then every occurrence is hidden", () => {
+  test("should hide every occurrence of the full name", () => {
     // Given
     const text = "Jan Kowalski\nProgramista\nPodpis: Jan Kowalski";
 
@@ -191,7 +191,7 @@ describe("personal data anonymization", () => {
     );
   });
 
-  test("given a text with personal data when anonymize then the segments join into the original text", () => {
+  test("should keep segments joining into the original", () => {
     // Given
     const text = "Jan Kowalski\njan@example.com, tel. 600 700 800\nJava";
 
@@ -205,7 +205,7 @@ describe("personal data anonymization", () => {
 
 describe("full name recognition", () => {
   // Name formats
-  test("given a full name in a plain line when guessFullName then the name is returned", () => {
+  test("should find a full name in a plain line", () => {
     // Given
     const text = "Anna Nowak\nTester";
     const expected = "Anna Nowak";
@@ -217,7 +217,7 @@ describe("full name recognition", () => {
     expect(result).toBe(expected);
   });
 
-  test("given a full name in a Markdown heading when guessFullName then the name is returned", () => {
+  test("should find a full name in a Markdown heading", () => {
     // Given
     const text = "# Anna Nowak\n\n**Tester**";
     const expected = "Anna Nowak";
@@ -229,7 +229,7 @@ describe("full name recognition", () => {
     expect(result).toBe(expected);
   });
 
-  test("given a double surname when guessFullName then the whole name is returned", () => {
+  test("should find a whole double surname", () => {
     // Given
     const text = "Anna Nowak-Zięba\nTester";
     const expected = "Anna Nowak-Zięba";
@@ -242,7 +242,7 @@ describe("full name recognition", () => {
   });
 
   // Missing name
-  test("given no name in the first three lines when guessFullName then null is returned", () => {
+  test("should return null without a name in 3 lines", () => {
     // Given
     const text = "CV\nprogramista\n2024\nAnna Nowak";
 
@@ -256,7 +256,7 @@ describe("full name recognition", () => {
 
 describe("input validation", () => {
   // Invalid input
-  test("given no text when anonymizeCv then CV_TEXT_MISSING is thrown", () => {
+  test("should throw CV_TEXT_MISSING for no text", () => {
     // Given
     const text = undefined;
     const code = "CV_TEXT_MISSING";
@@ -269,7 +269,7 @@ describe("input validation", () => {
     expect(act).toThrow(expect.objectContaining({ code, status }));
   });
 
-  test("given only spaces when anonymizeCv then CV_TEXT_MISSING is thrown", () => {
+  test("should throw CV_TEXT_MISSING for only spaces", () => {
     // Given
     const text = "   ";
     const code = "CV_TEXT_MISSING";
@@ -282,7 +282,7 @@ describe("input validation", () => {
     expect(act).toThrow(expect.objectContaining({ code, status }));
   });
 
-  test("given a text over the limit when anonymizeCv then CV_TEXT_TOO_LONG is thrown", () => {
+  test("should throw CV_TEXT_TOO_LONG over the limit", () => {
     // Given
     const text = "a".repeat(50_001);
     const code = "CV_TEXT_TOO_LONG";
